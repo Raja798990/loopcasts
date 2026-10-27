@@ -8,10 +8,10 @@ use App\Models\Product;
 use App\Models\Subscription;
 use App\Models\User;
 use App\Models\Video;
+use App\Support\ImportCleaner;
 use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
-use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
 use PhpOffice\PhpSpreadsheet\IOFactory;
 
@@ -19,8 +19,11 @@ use PhpOffice\PhpSpreadsheet\IOFactory;
 #[Description('Import courses, videos, users and orders from storage/app/import/')]
 class ImportLoopcasts extends Command
 {
+    // The Dropbox exports were made on this day, so no date in them can be later.
+    private const EXPORT_DATE = '2026-06-30';
+
     /**
-     * Rows that could not be imported: [file, row, reason].
+     * Rows that were fixed or could not be imported: [file, row, reason].
      *
      * @var array<int, array{0: string, 1: int|string, 2: string}>
      */
@@ -68,12 +71,10 @@ class ImportLoopcasts extends Command
 
         foreach ($this->readSpreadsheet($file) as $row => $data) {
             $title = trim((string) $data['title']);
-            $level = strtolower(trim((string) $data['level']));
             $status = strtolower(trim((string) $data['status']));
-            $price = trim((string) $data['single_price']);
 
-            if (! in_array($level, ['beginner', 'intermediate', 'advanced'])) {
-                $this->problem($file, $row, "unknown level '{$data['level']}' ({$title})");
+            if ($title === '') {
+                $this->problem($file, $row, 'no title');
 
                 continue;
             }
@@ -82,36 +83,29 @@ class ImportLoopcasts extends Command
 
                 continue;
             }
-            if (! ctype_digit($price)) {
-                $this->problem($file, $row, "price '{$price}' is not a whole number ({$title})");
 
-                continue;
-            }
+            $level = ImportCleaner::level($data['level']);
+            $duration = ImportCleaner::duration($data['total_duration']);
+            $published = ImportCleaner::date($data['published'], notAfter: self::EXPORT_DATE);
+            $price = ImportCleaner::priceCents($data['single_price']);
 
-            if ($level !== trim((string) $data['level'])) {
-                $this->problem($file, $row, "fixed: level '{$data['level']}' -> '{$level}' ({$title})");
-            }
-            if ($status !== trim((string) $data['status'])) {
-                $this->problem($file, $row, "fixed: status '{$data['status']}' -> '{$status}' ({$title})");
-            }
+            // A missing label never blocks a course: it is imported with NULL and reported.
+            $this->cleaned($file, $row, "level ({$title})", $data['level'], $level);
+            $this->cleaned($file, $row, "status ({$title})", $data['status'], $status);
+            $this->cleaned($file, $row, "duration ({$title})", $data['total_duration'], $duration, minutes: true);
+            $this->cleaned($file, $row, "published ({$title})", $data['published'], $published, date: true);
 
-            $duration = trim((string) $data['total_duration']);
-            if (! ctype_digit($duration)) {
-                $this->problem($file, $row, "duration '{$duration}' not understood, left empty ({$title})");
-            }
-
-            $published = $this->simpleDate($data['published']);
-            if ($published === null && trim((string) $data['published']) !== '') {
-                $this->problem($file, $row, "date '{$data['published']}' not understood, left empty ({$title})");
+            if ($price === null) {
+                $this->problem($file, $row, "no single price '{$data['single_price']}', only via subscription ({$title})");
             }
 
             Course::updateOrCreate(['slug' => Str::slug($title)], [
                 'title' => $title,
                 'level' => $level,
-                'duration_minutes' => ctype_digit($duration) ? (int) $duration : null,
+                'duration_minutes' => $duration,
                 'status' => $status,
                 'published_on' => $published,
-                'single_price_cents' => (int) $price * 100,
+                'single_price_cents' => $price,
             ]);
             $this->countImported($file);
         }
@@ -164,7 +158,9 @@ class ImportLoopcasts extends Command
                 continue;
             }
 
-            [, $oldId, $email, $md5, $product, $start, $end, $active] = $m;
+            [, $oldId, $rawEmail, $md5, $product, $start, $end, $active] = $m;
+            $email = ImportCleaner::email($rawEmail);
+            $this->cleaned($file, "id {$oldId}", 'email', $rawEmail, $email);
             $product = trim($product, "'");
             $start = $start === 'NULL' ? null : trim($start, "'");
             $end = $end === 'NULL' ? null : trim($end, "'");
@@ -208,28 +204,30 @@ class ImportLoopcasts extends Command
     {
         $file = 'orders-2026.xlsx';
         $products = Product::pluck('id', 'name');
-        $courses = Course::all()->keyBy(fn ($c) => strtolower($c->title));
+        $courses = Course::pluck('id', 'title');
         $seenInvoices = [];
+        $seenOrders = []; // "email|product" => [row, date]
 
         foreach ($this->readSpreadsheet($file) as $row => $data) {
-            $email = (string) $data['email'];
             $product = trim((string) $data['product']);
-            $price = trim((string) $data['price_excl']);
-            $country = trim((string) $data['country']);
-            $date = $this->simpleDate($data['date']);
+            $email = ImportCleaner::email($data['email']);
+            $price = ImportCleaner::priceCents($data['price_excl']);
+            $country = ImportCleaner::country($data['country']);
+            // The file only holds 2026 orders, so "6 jan" means 6 January 2026.
+            $date = ImportCleaner::date($data['date'], 2026, self::EXPORT_DATE);
 
             if (! isset($products[$product])) {
                 $this->problem($file, $row, "unknown product '{$product}'");
 
                 continue;
             }
-            if (! ctype_digit($price)) {
-                $this->problem($file, $row, "price '{$price}' is not a whole number");
+            if ($price === null) {
+                $this->problem($file, $row, "price '{$data['price_excl']}' not understood");
 
                 continue;
             }
-            if (! preg_match('/^[A-Z]{2}$/', $country)) {
-                $this->problem($file, $row, "country '{$country}' is not a 2-letter code");
+            if ($country === null) {
+                $this->problem($file, $row, "country '{$data['country']}' not understood");
 
                 continue;
             }
@@ -241,15 +239,30 @@ class ImportLoopcasts extends Command
 
             $courseId = null;
             if ($product === 'Single course') {
-                $title = strtolower(trim(Str::after((string) $data['remark'], 'course:')));
-                $courseId = $courses[$title]->id ?? null;
+                $title = ImportCleaner::courseTitle($data['remark'], $courses->keys()->all());
 
-                if ($courseId === null) {
+                if ($title === null) {
                     $this->problem($file, $row, "single course not found in remark '{$data['remark']}'");
 
                     continue;
                 }
+                $this->cleaned($file, $row, 'course', trim(Str::after((string) $data['remark'], 'course:')), $title);
+                $courseId = $courses[$title];
             }
+
+            $this->cleaned($file, $row, 'email', $data['email'], $email);
+            if (! ctype_digit(trim((string) $data['price_excl']))) {
+                $this->problem($file, $row, "fixed: price '{$data['price_excl']}' -> {$price} cents");
+            }
+            $this->cleaned($file, $row, 'country', $data['country'], $country);
+            $this->cleaned($file, $row, 'date', $data['date'], $date, date: true);
+
+            // Same customer, same product within 31 days: probably ordered twice by mistake.
+            $key = "{$email}|{$product}";
+            if (isset($seenOrders[$key]) && abs(strtotime($date) - strtotime($seenOrders[$key][1])) <= 31 * 86400) {
+                $this->problem($file, $row, "possible duplicate of row {$seenOrders[$key][0]} ({$email}, {$product})");
+            }
+            $seenOrders[$key] = [$row, $date];
 
             // A real invoice number means the order was paid; 'waiting' or empty means pending.
             $invoice = trim((string) $data['invoice_nr']);
@@ -287,7 +300,7 @@ class ImportLoopcasts extends Command
                 'course_id' => $courseId,
                 'country' => $country,
                 'vat_number' => trim((string) $data['vat_number']) ?: null,
-                'price_excl_cents' => (int) $price * 100,
+                'price_excl_cents' => $price,
                 // VAT stays NULL (unknown) until it is recalculated in Step 6.
                 'vat_rate' => null,
                 'vat_cents' => null,
@@ -299,26 +312,21 @@ class ImportLoopcasts extends Command
     }
 
     /**
-     * Only dd/mm/yyyy and yyyy-mm-dd for now; other formats come with the cleaner.
+     * Report what the cleaner did with one value: "fixed" when it changed, a problem when it gave up.
+     * Excel date cells (a day number) are normal dates, so converting them is not a fix.
      */
-    private function simpleDate(mixed $value): ?string
+    private function cleaned(string $file, int|string $row, string $what, mixed $raw, mixed $clean, bool $minutes = false, bool $date = false): void
     {
-        $value = trim((string) $value);
+        $raw = (string) $raw;
+        $shown = $minutes && $clean !== null ? "{$clean} min" : (string) $clean;
 
-        foreach (['d/m/Y', 'Y-m-d'] as $format) {
-            if (! Carbon::canBeCreatedFromFormat($value, $format)) {
-                continue;
-            }
-
-            $date = Carbon::createFromFormat("!{$format}", $value);
-
-            // Reject dates PHP "rolls over", like 31/02/2026.
-            if ($date->format($format) === $value) {
-                return $date->toDateString();
-            }
+        if ($clean === null) {
+            $this->problem($file, $row, trim($raw) === '' ? "{$what} empty, left empty" : "{$what} '{$raw}' not understood, left empty");
+        } elseif ($date && preg_match('/^\d{5}$/', trim($raw))) {
+            return;
+        } elseif ($raw !== $shown && $raw !== (string) $clean) {
+            $this->problem($file, $row, "fixed: {$what} '{$raw}' -> '{$shown}'");
         }
-
-        return null;
     }
 
     /**
