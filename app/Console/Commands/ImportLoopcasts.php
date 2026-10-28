@@ -22,12 +22,15 @@ class ImportLoopcasts extends Command
     // The Dropbox exports were made on this day, so no date in them can be later.
     private const EXPORT_DATE = '2026-06-30';
 
+    private const FILES = ['course-catalogue.xlsx', 'vimeo-export.csv', 'users-export.sql', 'orders-2026.xlsx'];
+
     /**
-     * Rows that were fixed or could not be imported: [file, row, reason].
+     * Everything that was fixed, skipped or worth a note.
+     * "category" never holds personal data, so it can be counted and shared.
      *
-     * @var array<int, array{0: string, 1: int|string, 2: string}>
+     * @var array<int, array{type: string, category: string, file: string, row: int|string, detail: string}>
      */
-    private array $problems = [];
+    private array $report = [];
 
     /**
      * How many rows were imported per file.
@@ -38,9 +41,7 @@ class ImportLoopcasts extends Command
 
     public function handle(): int
     {
-        $files = ['course-catalogue.xlsx', 'vimeo-export.csv', 'users-export.sql', 'orders-2026.xlsx'];
-
-        foreach ($files as $file) {
+        foreach (self::FILES as $file) {
             if (! file_exists($this->path($file))) {
                 $this->error("Missing file: storage/app/import/{$file}");
 
@@ -59,8 +60,8 @@ class ImportLoopcasts extends Command
         $this->importUsers();
         $this->importOrders();
 
-        $this->table(['File', 'Imported'], collect($this->imported)->map(fn ($n, $f) => [$f, $n])->values());
-        $this->table(['File', 'Row', 'Problem'], $this->problems);
+        $this->printSummary();
+        $this->writeReportFile();
 
         return self::SUCCESS;
     }
@@ -74,12 +75,12 @@ class ImportLoopcasts extends Command
             $status = strtolower(trim((string) $data['status']));
 
             if ($title === '') {
-                $this->problem($file, $row, 'no title');
+                $this->skipped('course without title', $file, $row, 'no title');
 
                 continue;
             }
             if (! in_array($status, ['draft', 'live', 'retired'])) {
-                $this->problem($file, $row, "unknown status '{$data['status']}' ({$title})");
+                $this->skipped('unknown course status', $file, $row, "status '{$data['status']}' ({$title})");
 
                 continue;
             }
@@ -90,13 +91,13 @@ class ImportLoopcasts extends Command
             $price = ImportCleaner::priceCents($data['single_price']);
 
             // A missing label never blocks a course: it is imported with NULL and reported.
-            $this->cleaned($file, $row, "level ({$title})", $data['level'], $level);
-            $this->cleaned($file, $row, "status ({$title})", $data['status'], $status);
-            $this->cleaned($file, $row, "duration ({$title})", $data['total_duration'], $duration, minutes: true);
-            $this->cleaned($file, $row, "published ({$title})", $data['published'], $published, date: true);
+            $this->cleaned($file, $row, 'course level', $data['level'], $level, $title);
+            $this->cleaned($file, $row, 'course status', $data['status'], $status, $title);
+            $this->cleaned($file, $row, 'course duration', $data['total_duration'], $duration, $title, minutes: true);
+            $this->cleaned($file, $row, 'course publish date', $data['published'], $published, $title, date: true);
 
             if ($price === null) {
-                $this->problem($file, $row, "no single price '{$data['single_price']}', only via subscription ({$title})");
+                $this->note('course without single price (only via subscription)', $file, $row, "price '{$data['single_price']}' ({$title})");
             }
 
             Course::updateOrCreate(['slug' => Str::slug($title)], [
@@ -121,7 +122,7 @@ class ImportLoopcasts extends Command
             $folder = trim($data['folder']);
 
             if (! isset($courses[$folder])) {
-                $this->problem($file, $row, "video {$data['video_id']}: folder '{$folder}' matches no course");
+                $this->skipped('video folder matches no course', $file, $row, "video {$data['video_id']}: folder '{$folder}'");
 
                 continue;
             }
@@ -153,20 +154,21 @@ class ImportLoopcasts extends Command
                 continue; // comments, CREATE TABLE, INSERT header
             }
             if (! preg_match($pattern, $line, $m)) {
-                $this->problem($file, '-', 'line not understood: '.Str::limit($line, 60));
+                $this->skipped('SQL line not understood', $file, '-', Str::limit($line, 60));
 
                 continue;
             }
 
             [, $oldId, $rawEmail, $md5, $product, $start, $end, $active] = $m;
+            $row = "id {$oldId}";
             $email = ImportCleaner::email($rawEmail);
-            $this->cleaned($file, "id {$oldId}", 'email', $rawEmail, $email);
+            $this->cleaned($file, $row, 'member email', $rawEmail, $email);
             $product = trim($product, "'");
             $start = $start === 'NULL' ? null : trim($start, "'");
             $end = $end === 'NULL' ? null : trim($end, "'");
 
             if (isset($seenEmails[$email])) {
-                $this->problem($file, "id {$oldId}", "{$email}: same email as id {$seenEmails[$email]}, password hash of id {$oldId} kept");
+                $this->note('duplicate email in members export', $file, $row, "{$email}: same as id {$seenEmails[$email]}, hash of id {$oldId} kept");
             }
             $seenEmails[$email] = $oldId;
 
@@ -175,12 +177,12 @@ class ImportLoopcasts extends Command
 
             if ($product === 'single') {
                 // The export doesn't say which course was bought.
-                $this->problem($file, "id {$oldId}", "{$email}: single course, unknown which one (no access row)");
+                $this->note('single-course member, course unknown (no access row)', $file, $row, $email);
 
                 continue;
             }
             if (! isset($products[$product]) || $start === null) {
-                $this->problem($file, "id {$oldId}", "{$email}: no subscription (product '{$product}', start {$start})");
+                $this->note('member without subscription data', $file, $row, "{$email}: product '{$product}', start {$start}");
 
                 continue;
             }
@@ -189,14 +191,23 @@ class ImportLoopcasts extends Command
 
             // Marked active in the old site, but the end date has already passed.
             if ($status === 'active' && $end !== null && $end < now()->toDateString()) {
-                $this->problem($file, "id {$oldId}", "fixed: {$email} active = 1 but ended {$end}, imported as expired");
+                $this->fixed('active = 1 but end date passed -> expired', $file, $row, "{$email} ended {$end}");
                 $status = 'expired';
             }
 
-            Subscription::updateOrCreate(
-                ['user_id' => $user->id, 'product_id' => $products[$product], 'starts_on' => $start],
-                ['ends_on' => $end, 'status' => $status],
-            );
+            // whereDate compares only the day, so a second run finds the same row in every database.
+            $subscription = Subscription::where('user_id', $user->id)
+                ->where('product_id', $products[$product])
+                ->whereDate('starts_on', $start)
+                ->first() ?? new Subscription;
+
+            $subscription->fill([
+                'user_id' => $user->id,
+                'product_id' => $products[$product],
+                'starts_on' => $start,
+                'ends_on' => $end,
+                'status' => $status,
+            ])->save();
         }
     }
 
@@ -217,22 +228,22 @@ class ImportLoopcasts extends Command
             $date = ImportCleaner::date($data['date'], 2026, self::EXPORT_DATE);
 
             if (! isset($products[$product])) {
-                $this->problem($file, $row, "unknown product '{$product}'");
+                $this->skipped('order with unknown product', $file, $row, "product '{$product}'");
 
                 continue;
             }
             if ($price === null) {
-                $this->problem($file, $row, "price '{$data['price_excl']}' not understood");
+                $this->skipped('order price not understood', $file, $row, "price '{$data['price_excl']}'");
 
                 continue;
             }
             if ($country === null) {
-                $this->problem($file, $row, "country '{$data['country']}' not understood");
+                $this->skipped('order country not understood', $file, $row, "country '{$data['country']}'");
 
                 continue;
             }
             if ($date === null) {
-                $this->problem($file, $row, "date '{$data['date']}' not understood");
+                $this->skipped('order date not understood', $file, $row, "date '{$data['date']}'");
 
                 continue;
             }
@@ -242,25 +253,25 @@ class ImportLoopcasts extends Command
                 $title = ImportCleaner::courseTitle($data['remark'], $courses->keys()->all());
 
                 if ($title === null) {
-                    $this->problem($file, $row, "single course not found in remark '{$data['remark']}'");
+                    $this->skipped('single course not found in remark', $file, $row, "remark '{$data['remark']}'");
 
                     continue;
                 }
-                $this->cleaned($file, $row, 'course', trim(Str::after((string) $data['remark'], 'course:')), $title);
+                $this->cleaned($file, $row, 'course name in remark', trim(Str::after((string) $data['remark'], 'course:')), $title);
                 $courseId = $courses[$title];
             }
 
-            $this->cleaned($file, $row, 'email', $data['email'], $email);
+            $this->cleaned($file, $row, 'order email', $data['email'], $email);
             if (! ctype_digit(trim((string) $data['price_excl']))) {
-                $this->problem($file, $row, "fixed: price '{$data['price_excl']}' -> {$price} cents");
+                $this->fixed('order price', $file, $row, "'{$data['price_excl']}' -> {$price} cents");
             }
-            $this->cleaned($file, $row, 'country', $data['country'], $country);
-            $this->cleaned($file, $row, 'date', $data['date'], $date, date: true);
+            $this->cleaned($file, $row, 'order country', $data['country'], $country);
+            $this->cleaned($file, $row, 'order date', $data['date'], $date, date: true);
 
             // Same customer, same product within 31 days: probably ordered twice by mistake.
             $key = "{$email}|{$product}";
             if (isset($seenOrders[$key]) && abs(strtotime($date) - strtotime($seenOrders[$key][1])) <= 31 * 86400) {
-                $this->problem($file, $row, "possible duplicate of row {$seenOrders[$key][0]} ({$email}, {$product})");
+                $this->note('possible duplicate order (same customer + product within 31 days)', $file, $row, "same as row {$seenOrders[$key][0]} ({$email}, {$product})");
             }
             $seenOrders[$key] = [$row, $date];
 
@@ -269,9 +280,9 @@ class ImportLoopcasts extends Command
             $hasInvoice = (bool) preg_match('/^\d{4}-\d{4}$/', $invoice);
 
             if (! $hasInvoice) {
-                $this->problem($file, $row, "no invoice number ('{$invoice}'), imported as pending");
+                $this->note('order without invoice number -> pending', $file, $row, "invoice_nr '{$invoice}'");
             } elseif (isset($seenInvoices[$invoice])) {
-                $this->problem($file, $row, "invoice {$invoice} also used on row {$seenInvoices[$invoice]}");
+                $this->note('duplicate invoice number', $file, $row, "{$invoice} also on row {$seenInvoices[$invoice]}");
             } else {
                 $seenInvoices[$invoice] = $row;
             }
@@ -286,17 +297,22 @@ class ImportLoopcasts extends Command
 
             foreach ($details as $field => $value) {
                 if ($user->$field !== null && $user->$field !== $value) {
-                    $this->problem($file, $row, "fixed: {$email} {$field} '{$user->$field}' -> '{$value}' (latest order wins)");
+                    $this->note("customer {$field} differs between orders (latest wins)", $file, $row, "{$email}: '{$user->$field}' -> '{$value}'");
                 }
             }
             $user->update($details);
 
-            Order::updateOrCreate([
+            $order = Order::where('user_id', $user->id)
+                ->where('product_id', $products[$product])
+                ->whereDate('ordered_on', $date)
+                ->where('legacy_invoice_nr', $hasInvoice ? $invoice : null)
+                ->first() ?? new Order;
+
+            $order->fill([
                 'user_id' => $user->id,
                 'product_id' => $products[$product],
                 'ordered_on' => $date,
                 'legacy_invoice_nr' => $hasInvoice ? $invoice : null,
-            ], [
                 'course_id' => $courseId,
                 'country' => $country,
                 'vat_number' => trim((string) $data['vat_number']) ?: null,
@@ -306,27 +322,72 @@ class ImportLoopcasts extends Command
                 'vat_cents' => null,
                 'total_cents' => null,
                 'status' => $hasInvoice ? 'paid' : 'pending',
-            ]);
+            ])->save();
             $this->countImported($file);
         }
     }
 
     /**
-     * Report what the cleaner did with one value: "fixed" when it changed, a problem when it gave up.
+     * Report what the cleaner did with one value: "fixed" when it changed, a note when it gave up.
      * Excel date cells (a day number) are normal dates, so converting them is not a fix.
      */
-    private function cleaned(string $file, int|string $row, string $what, mixed $raw, mixed $clean, bool $minutes = false, bool $date = false): void
+    private function cleaned(string $file, int|string $row, string $field, mixed $raw, mixed $clean, string $context = '', bool $minutes = false, bool $date = false): void
     {
         $raw = (string) $raw;
         $shown = $minutes && $clean !== null ? "{$clean} min" : (string) $clean;
+        $context = $context === '' ? '' : " ({$context})";
 
         if ($clean === null) {
-            $this->problem($file, $row, trim($raw) === '' ? "{$what} empty, left empty" : "{$what} '{$raw}' not understood, left empty");
+            trim($raw) === ''
+                ? $this->note("{$field} empty, left empty", $file, $row, "empty{$context}")
+                : $this->note("{$field} not understood, left empty", $file, $row, "'{$raw}'{$context}");
         } elseif ($date && preg_match('/^\d{5}$/', trim($raw))) {
             return;
         } elseif ($raw !== $shown && $raw !== (string) $clean) {
-            $this->problem($file, $row, "fixed: {$what} '{$raw}' -> '{$shown}'");
+            $this->fixed($field, $file, $row, "'{$raw}' -> '{$shown}'{$context}");
         }
+    }
+
+    private function printSummary(): void
+    {
+        $lines = collect($this->report);
+
+        $this->info('Data quality report');
+        $this->table(
+            ['File', 'Imported', 'Fixes', 'Skipped', 'Notes'],
+            collect(self::FILES)->map(fn ($file) => [
+                $file,
+                $this->imported[$file] ?? 0,
+                $lines->where('file', $file)->where('type', 'fixed')->count(),
+                $lines->where('file', $file)->where('type', 'skipped')->count(),
+                $lines->where('file', $file)->where('type', 'note')->count(),
+            ]),
+        );
+
+        $this->table(
+            ['Type', 'What', 'Count'],
+            $lines->groupBy(fn ($l) => "{$l['type']}|{$l['category']}")
+                ->map(fn ($group) => [$group[0]['type'], $group[0]['category'], $group->count()])
+                ->sortBy([[0, 'asc'], [2, 'desc']])
+                ->values(),
+        );
+
+        $this->line('Full list with file, row and reason: storage/logs/import-report.txt ('.count($this->report).' lines)');
+    }
+
+    /**
+     * The full list holds customer emails, so it goes to storage/logs/ (ignored by git).
+     */
+    private function writeReportFile(): void
+    {
+        $text = 'LoopCasts import report - '.now()->toDateTimeString()."\n";
+        $text .= "type\tfile\trow\twhat\tdetail\n";
+
+        foreach ($this->report as $l) {
+            $text .= "{$l['type']}\t{$l['file']}\t{$l['row']}\t{$l['category']}\t{$l['detail']}\n";
+        }
+
+        file_put_contents(storage_path('logs/import-report.txt'), $text);
     }
 
     /**
@@ -380,9 +441,19 @@ class ImportLoopcasts extends Command
         return storage_path("app/import/{$file}");
     }
 
-    private function problem(string $file, int|string $row, string $reason): void
+    private function fixed(string $category, string $file, int|string $row, string $detail): void
     {
-        $this->problems[] = [$file, $row, $reason];
+        $this->report[] = ['type' => 'fixed', 'category' => $category, 'file' => $file, 'row' => $row, 'detail' => $detail];
+    }
+
+    private function skipped(string $category, string $file, int|string $row, string $detail): void
+    {
+        $this->report[] = ['type' => 'skipped', 'category' => $category, 'file' => $file, 'row' => $row, 'detail' => $detail];
+    }
+
+    private function note(string $category, string $file, int|string $row, string $detail): void
+    {
+        $this->report[] = ['type' => 'note', 'category' => $category, 'file' => $file, 'row' => $row, 'detail' => $detail];
     }
 
     private function countImported(string $file): void
