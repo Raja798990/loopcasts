@@ -60,6 +60,16 @@ Choices made during the project, with the reason. Newest at the bottom.
 | Imported orders got their VAT recalculated with the same rules (`orders:recalculate-vat`): 191 Belgium, 54 EU private, 38 reverse charge, 17 outside EU | One way of calculating VAT for old and new orders |
 | `legacy_invoice_nr` renamed to `invoice_nr` | Numbers are no longer only from the old files |
 
+## n8n (Step 8)
+| Decision | Why |
+|---|---|
+| n8n runs free in Docker on the laptop, on the DDEV network | Same local setup as the rest; n8n Cloud could not reach the local site without extra tunnels |
+| Laravel calls n8n after the payment is fully processed, with a 5 s timeout, and only logs errors | The customer's access never depends on n8n being up (tested) |
+| The webhook checks a secret token header (from `.env`, never in git); a wrong token gets 401 | Nobody else can write into the invoice register |
+| Invoice register as a CSV file (`n8n-files/`, not in git) instead of Google Sheets | No account needed, customer data stays on the laptop; swapping in a Sheets node is one node |
+| Workflows are files in `n8n/` and loaded with `scripts/n8n-import.sh` | Versioned in git, reproducible, no secrets inside |
+| Error workflow mails the team when any flow fails; file and mail nodes retry 3 times | Problems are noticed without someone watching n8n |
+
 ## Way of working
 | Decision | Why |
 |---|---|

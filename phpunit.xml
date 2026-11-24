@@ -25,6 +25,8 @@
         <env name="CACHE_STORE" value="array"/>
         <env name="DB_CONNECTION" value="sqlite"/>
         <env name="PAYMENT_GATEWAY" value="fake"/>
+        <env name="N8N_ORDER_PAID_URL" value=""/>
+        <env name="N8N_WEBHOOK_TOKEN" value="test-token"/>
         <env name="DB_DATABASE" value=":memory:"/>
         <env name="DB_URL" value=""/>
         <env name="MAIL_MAILER" value="array"/>

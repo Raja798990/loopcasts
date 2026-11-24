@@ -35,4 +35,11 @@ return [
         ],
     ],
 
+    // n8n automations (local Docker). Empty URL = Laravel simply doesn't call n8n.
+    'n8n' => [
+        'order_paid_url' => env('N8N_ORDER_PAID_URL'),
+        'token' => env('N8N_WEBHOOK_TOKEN'),
+        'timeout' => 5,
+    ],
+
 ];

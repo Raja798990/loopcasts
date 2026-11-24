@@ -1,0 +1,39 @@
+{
+  "id": "LcErrorAlert0001",
+  "name": "LoopCasts – Error alert (any flow fails → mail)",
+  "nodes": [
+    {
+      "id": "0f1a2b3c-1001-4000-8000-000000000001",
+      "name": "A flow failed",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [0, 300],
+      "parameters": {}
+    },
+    {
+      "id": "0f1a2b3c-1002-4000-8000-000000000002",
+      "name": "Mail the team",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [260, 300],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "credentials": { "smtp": { "id": "LcMailpitSmtp001", "name": "Mailpit (DDEV)" } },
+      "parameters": {
+        "fromEmail": "n8n@loopcasts.example",
+        "toEmail": "it@loopcasts.example",
+        "subject": "=n8n error in \"{{ $json.workflow.name }}\"",
+        "emailFormat": "text",
+        "text": "=The flow \"{{ $json.workflow.name }}\" failed.\n\nNode: {{ $json.execution.lastNodeExecuted }}\nError: {{ $json.execution.error.message }}\nWhen: {{ $now.toFormat('yyyy-MM-dd HH:mm') }}\nExecution: {{ $json.execution.url }}\n\nCustomers are not blocked: Laravel gives access without waiting for n8n. Check the execution and run it again if needed.",
+        "options": {}
+      }
+    }
+  ],
+  "connections": {
+    "A flow failed": { "main": [[{ "node": "Mail the team", "type": "main", "index": 0 }]] }
+  },
+  "settings": { "executionOrder": "v1" },
+  "pinData": {},
+  "active": false
+}
