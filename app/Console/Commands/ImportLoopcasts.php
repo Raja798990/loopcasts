@@ -130,6 +130,7 @@ class ImportLoopcasts extends Command
         $file = 'vimeo-export.csv';
         // Matched on the slug (the stable web address), so a title changed in /admin still matches its folder.
         $courses = Course::pluck('id', 'slug');
+        $courseTitles = Course::pluck('title', 'slug');
         $positions = [];
 
         foreach ($this->readCsv($file) as $row => $data) {
@@ -144,9 +145,12 @@ class ImportLoopcasts extends Command
 
             $positions[$folder] = ($positions[$folder] ?? 0) + 1;
 
+            $title = ImportCleaner::videoTitle($data['title'], $courseTitles[$folder]);
+            $this->cleaned($file, $row, 'video title', $data['title'], $title);
+
             Video::updateOrCreate(['vimeo_id' => (int) $data['video_id']], [
                 'course_id' => $courses[$folder],
-                'title' => trim($data['title']),
+                'title' => $title,
                 'position' => $positions[$folder],
                 'duration_seconds' => (int) $data['duration_seconds'],
             ]);

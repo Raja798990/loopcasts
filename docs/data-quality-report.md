@@ -14,7 +14,7 @@ This file only holds counts. The full list with file, row and reason is written 
 | File | Rows in file | Imported | Fixes | Skipped | Notes |
 |---|---:|---:|---:|---:|---:|
 | course catalogue.xlsx | 60 | 60 | 69 | 0 | 20 |
-| vimeo export 2026-06-30.csv | 599 | 599 | 0 | 0 | 0 |
+| vimeo export 2026-06-30.csv | 599 | 599 | 26 | 0 | 0 |
 | users table export 2026-06-30.sql | 1,961 | 1,961 | 345 | 0 | 189 |
 | orders 2026.xlsx | 300 | 300 | 272 | 0 | 31 |
 
@@ -34,6 +34,7 @@ Every row of every file was imported. Before the cleaning step, only 38 courses,
 | fixed | course name in order remark (`course: webhooks` → full title) | 21 |
 | fixed | course publish date | 19 |
 | fixed | course level (`easy`/`medium`/`expert`, capitals) | 14 |
+| fixed | video title (`mollie payments - 01` → `Mollie payments — 01`) | 26 |
 | note | single-course member in old site, unknown which course (no access row created) | 168 |
 | note | same email twice in the members export | 21 |
 | note | order without invoice number (`waiting` or empty) → imported as pending | 20 |
