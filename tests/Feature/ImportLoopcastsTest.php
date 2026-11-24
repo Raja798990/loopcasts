@@ -88,6 +88,24 @@ class ImportLoopcastsTest extends TestCase
         $this->assertSame(4, Order::count());
     }
 
+    public function test_a_rerun_keeps_corrections_made_in_admin(): void
+    {
+        $this->artisan('import:loopcasts')->assertSuccessful();
+
+        $course = Course::where('slug', 'webhooks-from-zero')->firstOrFail();
+        $this->assertNull($course->level);
+        $course->update(['title' => 'Webhooks from zero (2026 edition)', 'level' => 'beginner', 'single_price_cents' => 2900]);
+
+        $this->artisan('import:loopcasts')->assertSuccessful();
+
+        $course->refresh();
+        $this->assertSame('beginner', $course->level);
+        $this->assertSame(2900, $course->single_price_cents);
+        $this->assertSame('Webhooks from zero (2026 edition)', $course->title);
+        $this->assertSame(1, $course->videos()->count());
+        $this->assertSame(2, Course::count());
+    }
+
     public function test_it_stops_when_a_file_is_missing(): void
     {
         File::delete("{$this->storage}/app/import/orders-2026.xlsx");

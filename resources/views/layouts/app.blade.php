@@ -15,6 +15,9 @@
             <a class="brand" href="{{ route('home') }}">Loop<span>Casts</span></a>
             <a class="link {{ request()->routeIs('home') ? 'active' : '' }}" href="{{ route('home') }}">Home</a>
             <a class="link {{ request()->routeIs('courses.*') ? 'active' : '' }}" href="{{ route('courses.index') }}">Courses</a>
+            @if (auth()->user()?->is_admin)
+                <a class="link {{ request()->routeIs('admin.*') ? 'active' : '' }}" href="{{ route('admin.courses.index') }}">Admin</a>
+            @endif
         </div>
     </div>
 

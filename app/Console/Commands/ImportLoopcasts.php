@@ -100,14 +100,27 @@ class ImportLoopcasts extends Command
                 $this->note('course without single price (only via subscription)', $file, $row, "price '{$data['single_price']}' ({$title})");
             }
 
-            Course::updateOrCreate(['slug' => Str::slug($title)], [
+            $course = Course::firstOrNew(['slug' => Str::slug($title)]);
+            $values = [
                 'title' => $title,
                 'level' => $level,
                 'duration_minutes' => $duration,
                 'status' => $status,
                 'published_on' => $published,
                 'single_price_cents' => $price,
-            ]);
+            ];
+
+            // After the first import the database is the source of truth: a re-run only fills
+            // fields that are still empty, so corrections made in /admin are never overwritten.
+            if ($course->exists) {
+                $values = array_filter(
+                    $values,
+                    fn ($value, $field) => $value !== null && $course->getAttribute($field) === null,
+                    ARRAY_FILTER_USE_BOTH,
+                );
+            }
+
+            $course->fill($values)->save();
             $this->countImported($file);
         }
     }
@@ -115,14 +128,16 @@ class ImportLoopcasts extends Command
     private function importVideos(): void
     {
         $file = 'vimeo-export.csv';
-        $courses = Course::pluck('id', 'title');
+        // Matched on the slug (the stable web address), so a title changed in /admin still matches its folder.
+        $courses = Course::pluck('id', 'slug');
         $positions = [];
 
         foreach ($this->readCsv($file) as $row => $data) {
-            $folder = trim($data['folder']);
+            $folder = Str::slug(trim($data['folder']));
+            $rawFolder = trim($data['folder']);
 
             if (! isset($courses[$folder])) {
-                $this->skipped('video folder matches no course', $file, $row, "video {$data['video_id']}: folder '{$folder}'");
+                $this->skipped('video folder matches no course', $file, $row, "video {$data['video_id']}: folder '{$rawFolder}'");
 
                 continue;
             }
