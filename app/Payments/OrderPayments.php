@@ -6,6 +6,7 @@ use App\Mail\AccessReady;
 use App\Models\Order;
 use App\Models\Subscription;
 use App\Support\InvoiceNumbers;
+use App\Support\N8n;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 
@@ -16,7 +17,7 @@ use Illuminate\Support\Facades\Mail;
  */
 class OrderPayments
 {
-    public function __construct(private PaymentGateway $gateway) {}
+    public function __construct(private PaymentGateway $gateway, private N8n $n8n) {}
 
     public function sync(Order $order): Order
     {
@@ -58,7 +59,11 @@ class OrderPayments
         });
 
         if ($justPaid) {
-            Mail::to($order->user)->send(new AccessReady($order->fresh(['product', 'course', 'user'])));
+            $paid = $order->fresh(['product', 'course', 'user']);
+            Mail::to($paid->user)->send(new AccessReady($paid));
+
+            // Invoice register + mail to Marieke happen in n8n; access never depends on it.
+            $this->n8n->orderPaid($paid);
         }
     }
 
