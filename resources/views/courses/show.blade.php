@@ -6,6 +6,10 @@
 @section('content')
     <p class="meta"><a href="{{ route('courses.index') }}">&larr; All courses</a></p>
 
+    @if (session('access'))
+        <p class="errors">{{ session('access') }}</p>
+    @endif
+
     <div class="course-head">
         <div>
             @if ($course->level)
@@ -26,14 +30,22 @@
         </div>
 
         <div class="buy">
-            @if ($course->priceLabel())
+            @if ($canWatch)
+                <div class="price">You have access</div>
+                <p class="meta">Pick a video below to start watching.</p>
+            @elseif ($course->priceLabel())
                 <div class="price">{{ $course->priceLabel() }}</div>
                 <p class="meta">excl. VAT, or included in every subscription</p>
             @else
                 <div class="price">Subscription</div>
                 <p class="meta">This course is only available with a subscription.</p>
             @endif
-            <span class="button disabled" title="Online ordering comes in the next release">Order online &mdash; soon</span>
+            @unless ($canWatch)
+                <span class="button disabled" title="Online ordering comes in the next release">Order online &mdash; soon</span>
+                @guest
+                    <p class="meta">Already a member? <a href="{{ route('login') }}">Log in</a></p>
+                @endguest
+            @endunless
         </div>
     </div>
 
@@ -45,7 +57,13 @@
             @foreach ($course->videos as $video)
                 <li>
                     <span class="nr">{{ $video->position }}</span>
-                    <span class="title">{{ $video->title }}</span>
+                    <span class="title">
+                        @if ($canWatch)
+                            <a href="{{ route('members.watch', [$course, $video]) }}">{{ $video->title }}</a>
+                        @else
+                            {{ $video->title }}
+                        @endif
+                    </span>
                     <span class="time">{{ intdiv($video->duration_seconds, 60) }}:{{ str_pad($video->duration_seconds % 60, 2, '0', STR_PAD_LEFT) }}</span>
                 </li>
             @endforeach

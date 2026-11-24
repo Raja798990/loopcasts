@@ -1,0 +1,51 @@
+# Decisions and assumptions
+
+Choices made during the project, with the reason. Newest at the bottom.
+
+## Data import (Step 3)
+| Decision | Why |
+|---|---|
+| A missing level, price or duration is imported as empty (NULL) and reported, never guessed | A wrong value misleads customers; a person fills it in via /admin |
+| Empty single price = "only available with a subscription" | Matches how the old site sold these courses |
+| `active = 1` with an end date in the past is imported as **expired** | 345 members (18%) still looked active; access is decided on dates |
+| An order with an invoice number = paid, without = pending | The order sheet has no payment column; the number was only given after payment |
+| Duplicate invoice numbers and possible double orders are imported and reported, not removed | Only a person can decide which one is right |
+| VAT on imported orders is left empty | The old files don't show it reliably; recalculated by the VAT calculator (Step 6) |
+| Ambiguous dates like `06/10/2026` are read so they are not after the export date (30 June 2026) | Most dates are day/month, some month/day; a date in the future is impossible |
+| The cleaner uses general rules (patterns + short translation lists), no per-row fixes | Works on new data too; every rule has unit tests |
+| Video titles follow the course title (`mollie payments - 01` → `Mollie payments — 01`) | Same spelling everywhere, brand names keep their capitals |
+| After the first import the database is the source of truth: a re-run only fills empty fields | Corrections made in /admin are never overwritten |
+
+## Website and admin (Step 4)
+| Decision | Why |
+|---|---|
+| Plain CSS in `public/css/style.css`, no front-end build | Simple to run and explain; reuses the old site's look |
+| Draft and retired courses give 404 and are left out of the sitemap | Unfinished or old content stays hidden |
+| Old `.html` links redirect (301) to the new pages | Search engines and bookmarks keep working |
+| The slug (web address) never changes when a title is edited | Links stay valid |
+| `is_admin` cannot be set through a form (not mass-assignable); staff accounts are made with `loopcasts:make-admin` | Nobody can make themselves admin; the password is typed hidden and never stored in a file |
+
+## MCP server (Step 4b, course requirement)
+| Decision | Why |
+|---|---|
+| Official `laravel/mcp` package, **local** server (stdio) | Stays inside the Laravel stack; nothing exposed to the internet |
+| Five tools, all read-only | An AI client can look things up but never change, delete or send anything |
+| Passwords and MD5 hashes are never returned; the data quality tool returns counts only | Privacy by design |
+
+## Login and members area (Step 5)
+| Decision | Why |
+|---|---|
+| **Laravel Fortify** instead of Breeze | Breeze is no longer offered for new Laravel versions. Fortify is Laravel's official login back-end, so the pages use our own design and no separate front-end build is needed |
+| Old MD5 passwords work once, then are replaced by bcrypt and the MD5 is deleted | Old customers don't need a new account, and the weak hash disappears |
+| A password reset also deletes the MD5 hash | No weak hash left behind |
+| One access rule for everything (`User::canWatch`): running subscription **or** the course bought and paid | The members pages, MCP and later n8n give the same answer |
+| Emails are stored in lowercase, also on register | No duplicate accounts by typing capitals |
+| Login is limited to 5 tries per minute | Protects against password guessing |
+| Video player is a placeholder | The Vimeo export contains test ids; with real ids it becomes a Vimeo embed |
+
+## Way of working
+| Decision | Why |
+|---|---|
+| Everything runs locally (DDEV); the client reviews via `ddev share` (ngrok) | No hosting needed for this project |
+| feature branch → PR to staging → client OK → PR to main | Main only holds validated work |
+| Tests run on GitHub for every PR (GitHub Actions) | A change that breaks something is visible before merging |

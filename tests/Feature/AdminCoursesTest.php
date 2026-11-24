@@ -30,7 +30,7 @@ class AdminCoursesTest extends TestCase
 
     public function test_guests_must_log_in(): void
     {
-        $this->get('/admin/courses')->assertUnauthorized();
+        $this->get('/admin/courses')->assertRedirect('/login');
     }
 
     public function test_customers_are_refused(): void

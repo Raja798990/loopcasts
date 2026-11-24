@@ -133,4 +133,22 @@ class ImportCleanerTest extends TestCase
             'no course' => ['renewal', null],
         ];
     }
+
+    #[DataProvider('videoTitles')]
+    public function test_video_title(string $input, string $expected): void
+    {
+        $this->assertSame($expected, ImportCleaner::videoTitle($input, 'Mollie payments'));
+    }
+
+    public static function videoTitles(): array
+    {
+        return [
+            'already clean' => ['Mollie payments — 02', 'Mollie payments — 02'],
+            'lowercase + hyphen' => ['mollie payments - 01', 'Mollie payments — 01'],
+            'en dash, no spaces' => ['Mollie payments–3', 'Mollie payments — 03'],
+            'spaces around' => ['  MOLLIE PAYMENTS  -  12 ', 'Mollie payments — 12'],
+            'other wording kept' => ['Bonus: Q&A with the team', 'Bonus: Q&A with the team'],
+            'other course kept' => ['Stripe webhooks - 01', 'Stripe webhooks - 01'],
+        ];
+    }
 }

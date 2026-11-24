@@ -131,6 +131,22 @@ class ImportCleaner
         return (int) $m[1] * 100 + (int) str_pad($m[2] ?? '0', 2, '0');
     }
 
+    /**
+     * "mollie payments - 01" → "Mollie payments — 01" when the video belongs to course "Mollie payments".
+     * Titles that don't follow the "<course> <dash> <number>" pattern are only trimmed.
+     */
+    public static function videoTitle(mixed $title, string $courseTitle): string
+    {
+        $title = trim((string) $title);
+
+        if (preg_match('/^(.*?)\s*[-–—]\s*(\d{1,3})$/u', $title, $m)
+            && mb_strtolower(trim($m[1])) === mb_strtolower(trim($courseTitle))) {
+            return trim($courseTitle).' — '.str_pad($m[2], 2, '0', STR_PAD_LEFT);
+        }
+
+        return $title;
+    }
+
     public static function email(mixed $value): string
     {
         return strtolower(trim((string) $value));

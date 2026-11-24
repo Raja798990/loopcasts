@@ -15,9 +15,18 @@
             <a class="brand" href="{{ route('home') }}">Loop<span>Casts</span></a>
             <a class="link {{ request()->routeIs('home') ? 'active' : '' }}" href="{{ route('home') }}">Home</a>
             <a class="link {{ request()->routeIs('courses.*') ? 'active' : '' }}" href="{{ route('courses.index') }}">Courses</a>
-            @if (auth()->user()?->is_admin)
-                <a class="link {{ request()->routeIs('admin.*') ? 'active' : '' }}" href="{{ route('admin.courses.index') }}">Admin</a>
-            @endif
+            @auth
+                <a class="link {{ request()->routeIs('members.*') ? 'active' : '' }}" href="{{ route('members.index') }}">My courses</a>
+                @if (auth()->user()->is_admin)
+                    <a class="link {{ request()->routeIs('admin.*') ? 'active' : '' }}" href="{{ route('admin.courses.index') }}">Admin</a>
+                @endif
+                <form class="menu-logout" method="POST" action="{{ route('logout') }}">
+                    @csrf
+                    <button type="submit">Log out</button>
+                </form>
+            @else
+                <a class="link {{ request()->routeIs('login') ? 'active' : '' }}" href="{{ route('login') }}">Log in</a>
+            @endauth
         </div>
     </div>
 
