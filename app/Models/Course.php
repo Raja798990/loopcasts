@@ -36,6 +36,14 @@ class Course extends Model
         $query->where('status', 'live');
     }
 
+    /** Courses with data a person still has to fill in (shown first in /admin). */
+    public function scopeNeedsAttention(Builder $query): void
+    {
+        $query->where(fn ($q) => $q->whereNull('level')
+            ->orWhereNull('duration_minutes')
+            ->orWhereNull('single_price_cents'));
+    }
+
     public function isLive(): bool
     {
         return $this->status === 'live';

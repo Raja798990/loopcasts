@@ -78,3 +78,16 @@ h1 { font-size: 32px; margin: 0 0 8px; }
 .empty { color: var(--muted); }
 
 #footer { margin-top: 60px; padding: 24px 0; border-top: 1px solid var(--line); color: #999; font-size: 14px; }
+
+/* Admin */
+.notice { background: #e9f7ef; border: 1px solid #b7e1c7; color: #1e6b3a; padding: 10px 14px; border-radius: 6px; }
+.errors { background: #fdecea; border: 1px solid #f5c2bd; color: #8a1f11; padding: 10px 14px; border-radius: 6px; margin-bottom: 16px; }
+.errors ul { margin: 6px 0 0; }
+.admin-table { width: 100%; border-collapse: collapse; background: var(--card); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; font-size: 14px; }
+.admin-table th, .admin-table td { text-align: left; padding: 10px 12px; border-top: 1px solid var(--line); }
+.admin-table th { border-top: 0; color: var(--muted); font-weight: normal; background: var(--bg); }
+.admin-table td.missing { color: #b42318; font-weight: bold; }
+.admin-form { display: grid; gap: 16px; max-width: 520px; background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 20px; }
+.admin-form label { display: grid; gap: 6px; font-weight: bold; }
+.admin-form input, .admin-form select { font: inherit; font-weight: normal; padding: 8px 10px; border: 1px solid var(--line); border-radius: 6px; }
+.admin-form button { justify-self: start; border: 0; cursor: pointer; font: inherit; font-weight: bold; }
