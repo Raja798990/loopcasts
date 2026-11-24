@@ -65,7 +65,7 @@ class ImportLoopcastsTest extends TestCase
 
         // Orders: "€ 149" and "België" cleaned, "waiting" becomes pending, VAT unknown.
         $this->assertSame(4, Order::count());
-        $order = Order::where('legacy_invoice_nr', '2026-0001')->first();
+        $order = Order::where('invoice_nr', '2026-0001')->first();
         $this->assertSame(14900, $order->price_excl_cents);
         $this->assertSame('BE', $order->country);
         $this->assertNull($order->vat_rate);

@@ -7,7 +7,10 @@
     <section class="hero">
         <h1>Learn automation. Stop doing boring work.</h1>
         <p class="lead">{{ $liveCount }} {{ Str::plural('course', $liveCount) }} about n8n, APIs, webhooks and AI agents.</p>
-        <a class="button" href="{{ route('courses.index') }}">Browse all courses</a>
+        <div class="actions">
+            <a class="button" href="{{ route('courses.index') }}">Browse all courses</a>
+            <a class="button secondary" href="{{ route('pricing') }}">See pricing</a>
+        </div>
     </section>
 
     @if ($latest->isNotEmpty())

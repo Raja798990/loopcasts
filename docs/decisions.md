@@ -41,7 +41,24 @@ Choices made during the project, with the reason. Newest at the bottom.
 | One access rule for everything (`User::canWatch`): running subscription **or** the course bought and paid | The members pages, MCP and later n8n give the same answer |
 | Emails are stored in lowercase, also on register | No duplicate accounts by typing capitals |
 | Login is limited to 5 tries per minute | Protects against password guessing |
+| Layout refresh: one spacing and type scale, content left + sticky buy box right, 3-step checkout indicator, 44 px touch targets | Clearer proportions and a calmer checkout; works on phones (stacks to one column) |
+| Accent colour darkened to #c2410c, visible keyboard focus, reduced motion respected | Text and buttons meet WCAG AA contrast (white on the old orange was only about 3.6:1) |
 | Video player is a placeholder | The Vimeo export contains test ids; with real ids it becomes a Vimeo embed |
+
+## Orders and payments (Step 6)
+| Decision | Why |
+|---|---|
+| VAT rules live in one class (`VatCalculator`) with a test per rule, including the 2026-0015 case | Typing 21% on a reverse-charge invoice (credit note 2026-0029) can't happen any more |
+| The customer sees price, VAT and total before paying | No surprises, no correction afterwards |
+| VAT number: format check against the chosen country, no VIES lookup yet | Same level as today ("I do not check whether the number is valid"); VIES is a possible next step |
+| Invoice numbers come from a locked counter per year, only when a payment is confirmed | Consecutive without gaps and never twice (the February double number) |
+| The paid status is always asked from Mollie itself, by the webhook and when the customer returns | The webhook body or the browser can't fake a payment; also works locally without a public webhook URL |
+| Paying twice (webhook + return page) gives access, an invoice number and an email only once | Database lock + check inside a transaction |
+| Monthly = 1 month access, yearly and team = 1 year, single course = that course for good | One-off payments for now; automatic monthly renewal is a later step |
+| Access email is sent right after payment | Customers no longer wait until Friday for their login |
+| A fake payment page (`PAYMENT_GATEWAY=fake`) for tests and a demo without a Mollie key; refused in production | The whole flow can be shown and tested without real money or a key |
+| Imported orders got their VAT recalculated with the same rules (`orders:recalculate-vat`): 191 Belgium, 54 EU private, 38 reverse charge, 17 outside EU | One way of calculating VAT for old and new orders |
+| `legacy_invoice_nr` renamed to `invoice_nr` | Numbers are no longer only from the old files |
 
 ## Way of working
 | Decision | Why |

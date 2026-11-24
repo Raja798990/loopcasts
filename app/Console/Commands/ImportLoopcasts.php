@@ -324,22 +324,20 @@ class ImportLoopcasts extends Command
             $order = Order::where('user_id', $user->id)
                 ->where('product_id', $products[$product])
                 ->whereDate('ordered_on', $date)
-                ->where('legacy_invoice_nr', $hasInvoice ? $invoice : null)
+                ->where('invoice_nr', $hasInvoice ? $invoice : null)
                 ->first() ?? new Order;
 
             $order->fill([
                 'user_id' => $user->id,
                 'product_id' => $products[$product],
                 'ordered_on' => $date,
-                'legacy_invoice_nr' => $hasInvoice ? $invoice : null,
+                'invoice_nr' => $hasInvoice ? $invoice : null,
                 'course_id' => $courseId,
                 'country' => $country,
                 'vat_number' => trim((string) $data['vat_number']) ?: null,
                 'price_excl_cents' => $price,
-                // VAT stays NULL (unknown) until it is recalculated in Step 6.
-                'vat_rate' => null,
-                'vat_cents' => null,
-                'total_cents' => null,
+                // VAT is not in the file: it stays empty on a new order and is filled by
+                // `orders:recalculate-vat`. A re-run never wipes VAT that was already calculated.
                 'status' => $hasInvoice ? 'paid' : 'pending',
             ])->save();
             $this->countImported($file);

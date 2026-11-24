@@ -3,6 +3,7 @@
 @section('title', 'Choose a new password')
 
 @section('content')
+<div class="narrow">
     <h1>Choose a new password</h1>
 
     @include('auth._messages')
@@ -19,6 +20,7 @@
         <label>Repeat new password
             <input type="password" name="password_confirmation" required autocomplete="new-password">
         </label>
-        <button class="button" type="submit">Save new password</button>
+        <button class="button block" type="submit">Save new password</button>
     </form>
+</div>
 @endsection

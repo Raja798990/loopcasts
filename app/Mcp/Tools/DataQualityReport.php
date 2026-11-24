@@ -24,11 +24,11 @@ class DataQualityReport extends Tool
     {
         $today = now()->toDateString();
 
-        $duplicateInvoices = Order::whereNotNull('legacy_invoice_nr')
-            ->select('legacy_invoice_nr')
-            ->groupBy('legacy_invoice_nr')
+        $duplicateInvoices = Order::whereNotNull('invoice_nr')
+            ->select('invoice_nr')
+            ->groupBy('invoice_nr')
             ->havingRaw('count(*) > 1')
-            ->pluck('legacy_invoice_nr')
+            ->pluck('invoice_nr')
             ->all();
 
         return Response::structured([
@@ -48,7 +48,7 @@ class DataQualityReport extends Tool
                 'courses_without_single_price' => Course::whereNull('single_price_cents')->count(),
                 'courses_without_duration' => Course::whereNull('duration_minutes')->count(),
                 'live_courses_without_videos' => Course::where('status', 'live')->doesntHave('videos')->count(),
-                'orders_without_invoice_nr' => Order::whereNull('legacy_invoice_nr')->count(),
+                'orders_without_invoice_nr' => Order::whereNull('invoice_nr')->count(),
                 'orders_pending' => Order::where('status', 'pending')->count(),
                 'orders_without_vat_calculated' => Order::whereNull('vat_rate')->count(),
                 'duplicate_invoice_numbers' => $duplicateInvoices,

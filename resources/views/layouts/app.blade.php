@@ -15,6 +15,7 @@
             <a class="brand" href="{{ route('home') }}">Loop<span>Casts</span></a>
             <a class="link {{ request()->routeIs('home') ? 'active' : '' }}" href="{{ route('home') }}">Home</a>
             <a class="link {{ request()->routeIs('courses.*') ? 'active' : '' }}" href="{{ route('courses.index') }}">Courses</a>
+            <a class="link {{ request()->routeIs('pricing') ? 'active' : '' }}" href="{{ route('pricing') }}">Pricing</a>
             @auth
                 <a class="link {{ request()->routeIs('members.*') ? 'active' : '' }}" href="{{ route('members.index') }}">My courses</a>
                 @if (auth()->user()->is_admin)
@@ -35,7 +36,10 @@
     </main>
 
     <div id="footer">
-        <div class="wrap">&copy; {{ date('Y') }} LoopCasts BV</div>
+        <div class="wrap">
+            <span>&copy; {{ date('Y') }} LoopCasts BV &middot; Ghent</span>
+            <span><a href="{{ route('courses.index') }}">Courses</a> &middot; <a href="{{ route('pricing') }}">Pricing</a> &middot; <a href="{{ route('sitemap') }}">Sitemap</a></span>
+        </div>
     </div>
 </body>
 </html>

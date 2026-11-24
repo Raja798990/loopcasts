@@ -2,6 +2,8 @@
 
 use App\Http\Controllers\Admin\CourseController as AdminCourseController;
 use App\Http\Controllers\CourseController;
+use App\Http\Controllers\FakeCheckoutController;
+use App\Http\Controllers\OrderController;
 use App\Http\Controllers\MembersController;
 use App\Http\Controllers\SitemapController;
 use Illuminate\Support\Facades\Route;
@@ -14,6 +16,24 @@ Route::get('/courses/{slug}.html', [CourseController::class, 'legacy'])->where('
 Route::get('/courses/{course:slug}', [CourseController::class, 'show'])->name('courses.show');
 
 Route::get('/sitemap.xml', SitemapController::class)->name('sitemap');
+Route::get('/pricing', [OrderController::class, 'pricing'])->name('pricing');
+
+// Ordering: log in first, so the order, the invoice and the access belong to one account.
+Route::middleware('auth')->group(function () {
+    Route::get('/order/{product:code}', [OrderController::class, 'create'])->name('orders.create');
+    Route::post('/order/{product:code}', [OrderController::class, 'store'])->name('orders.store');
+    Route::get('/orders/{order}', [OrderController::class, 'show'])->name('orders.show');
+    Route::post('/orders/{order}/pay', [OrderController::class, 'pay'])->name('orders.pay');
+    Route::get('/orders/{order}/return', [OrderController::class, 'return'])->name('orders.return');
+});
+
+// Mollie calls this (no login, no CSRF token); it only triggers a status check at Mollie.
+Route::post('/webhooks/mollie', [OrderController::class, 'webhook'])->middleware('throttle:60,1')->name('webhooks.mollie');
+
+if (config('payments.gateway') === 'fake' && ! app()->environment('production')) {
+    Route::get('/fake-checkout/{payment}', [FakeCheckoutController::class, 'show'])->name('fake-checkout.show');
+    Route::post('/fake-checkout/{payment}', [FakeCheckoutController::class, 'update'])->name('fake-checkout.update');
+}
 
 // Members area: logged in, and access to the course (subscription or bought on its own).
 Route::middleware('auth')->group(function () {

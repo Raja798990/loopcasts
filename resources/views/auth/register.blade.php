@@ -3,6 +3,7 @@
 @section('title', 'Create an account')
 
 @section('content')
+<div class="narrow">
     <h1>Create an account</h1>
     <p class="lead">Already bought something on the old site? Then you already have an account: <a href="{{ route('login') }}">log in</a> instead.</p>
 
@@ -22,6 +23,7 @@
         <label>Repeat password
             <input type="password" name="password_confirmation" required autocomplete="new-password">
         </label>
-        <button class="button" type="submit">Create account</button>
+        <button class="button block" type="submit">Create account</button>
     </form>
+</div>
 @endsection
