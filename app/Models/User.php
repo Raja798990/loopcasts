@@ -60,6 +60,13 @@ class User extends Authenticatable
             ->first();
     }
 
+    /** The one access rule: a running subscription, or this course bought on its own. */
+    public function canWatch(Course $course): bool
+    {
+        return $this->currentSubscription() !== null
+            || in_array($course->id, $this->boughtCourseIds(), true);
+    }
+
     /** Course ids bought one by one with a paid order. */
     public function boughtCourseIds(): array
     {

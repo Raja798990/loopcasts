@@ -36,13 +36,16 @@ class CourseController extends Controller
         ]);
     }
 
-    public function show(Course $course): View
+    public function show(Request $request, Course $course): View
     {
         abort_unless($course->isLive(), 404);
 
         $course->load('videos');
 
-        return view('courses.show', ['course' => $course]);
+        return view('courses.show', [
+            'course' => $course,
+            'canWatch' => (bool) $request->user()?->canWatch($course),
+        ]);
     }
 
     /** Old static pages like /courses/mollie-payments.html keep working. */

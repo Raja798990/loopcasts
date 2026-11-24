@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\CourseController as AdminCourseController;
 use App\Http\Controllers\CourseController;
+use App\Http\Controllers\MembersController;
 use App\Http\Controllers\SitemapController;
 use Illuminate\Support\Facades\Route;
 
@@ -14,8 +15,17 @@ Route::get('/courses/{course:slug}', [CourseController::class, 'show'])->name('c
 
 Route::get('/sitemap.xml', SitemapController::class)->name('sitemap');
 
-// Staff only. Browser login box for now; replaced by the normal login page in Step 5.
-Route::prefix('admin')->name('admin.')->middleware(['auth.basic', 'admin'])->group(function () {
+// Members area: logged in, and access to the course (subscription or bought on its own).
+Route::middleware('auth')->group(function () {
+    Route::get('/members', [MembersController::class, 'index'])->name('members.index');
+    Route::get('/courses/{course:slug}/videos/{video}', [MembersController::class, 'watch'])
+        ->middleware('has.access')
+        ->scopeBindings()
+        ->name('members.watch');
+});
+
+// Staff only.
+Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(function () {
     Route::redirect('/', '/admin/courses');
     Route::get('/courses', [AdminCourseController::class, 'index'])->name('courses.index');
     Route::get('/courses/{course}/edit', [AdminCourseController::class, 'edit'])->name('courses.edit');
