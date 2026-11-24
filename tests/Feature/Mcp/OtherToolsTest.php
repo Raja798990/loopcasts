@@ -15,7 +15,7 @@ class OtherToolsTest extends McpTestCase
     public function test_order_status_shows_one_order(): void
     {
         $user = $this->customer('finance@example.test', ['company' => 'Acme NV']);
-        $this->order($user, 'team', ['legacy_invoice_nr' => '2026-0015', 'vat_rate' => 21, 'vat_cents' => 12579, 'total_cents' => 72479]);
+        $this->order($user, 'team', ['invoice_nr' => '2026-0015', 'vat_rate' => 21, 'vat_cents' => 12579, 'total_cents' => 72479]);
 
         LoopCastsServer::tool(OrderStatus::class, ['invoice_nr' => '2026-0015'])
             ->assertOk()
@@ -28,8 +28,8 @@ class OtherToolsTest extends McpTestCase
     public function test_order_status_warns_about_a_duplicate_invoice_number(): void
     {
         $user = $this->customer('dup@example.test');
-        $this->order($user, 'yearly', ['legacy_invoice_nr' => '2026-0071']);
-        $this->order($user, 'monthly', ['legacy_invoice_nr' => '2026-0071']);
+        $this->order($user, 'yearly', ['invoice_nr' => '2026-0071']);
+        $this->order($user, 'monthly', ['invoice_nr' => '2026-0071']);
 
         LoopCastsServer::tool(OrderStatus::class, ['invoice_nr' => '2026-0071'])
             ->assertStructuredContentCount(2, 'orders')

@@ -11,7 +11,7 @@ class FindCustomerTest extends McpTestCase
     {
         $user = $this->customer('jan@example.test', ['company' => 'Jan BV']);
         $this->subscription($user, 'yearly', '2027-01-31');
-        $this->order($user, 'yearly', ['legacy_invoice_nr' => '2026-0001']);
+        $this->order($user, 'yearly', ['invoice_nr' => '2026-0001']);
 
         LoopCastsServer::tool(FindCustomer::class, ['email' => '  JAN@example.test '])
             ->assertOk()

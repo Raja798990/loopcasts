@@ -7,8 +7,8 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 #[Fillable([
-    'user_id', 'product_id', 'course_id', 'legacy_invoice_nr', 'country', 'vat_number',
-    'vat_rate', 'price_excl_cents', 'vat_cents', 'total_cents', 'status', 'ordered_on',
+    'user_id', 'product_id', 'course_id', 'invoice_nr', 'country', 'vat_number',
+    'vat_rate', 'vat_rule', 'price_excl_cents', 'vat_cents', 'total_cents', 'status', 'ordered_on',
 ])]
 class Order extends Model
 {
@@ -21,6 +21,7 @@ class Order extends Model
     {
         return [
             'ordered_on' => 'date',
+            'paid_at' => 'datetime',
         ];
     }
 
@@ -37,5 +38,10 @@ class Order extends Model
     public function course(): BelongsTo
     {
         return $this->belongsTo(Course::class);
+    }
+
+    public function isPaid(): bool
+    {
+        return $this->status === 'paid';
     }
 }

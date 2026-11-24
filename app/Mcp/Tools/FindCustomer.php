@@ -57,7 +57,7 @@ class FindCustomer extends Tool
             'single_courses' => $courses,
             'past_subscriptions' => $user->subscriptions()->where('status', '!=', 'active')->count(),
             'orders' => $orders->map(fn ($order) => [
-                'invoice_nr' => $order->legacy_invoice_nr,
+                'invoice_nr' => $order->invoice_nr,
                 'date' => $order->ordered_on->toDateString(),
                 'product' => $order->product->name,
                 'course' => $order->course?->title,

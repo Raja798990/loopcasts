@@ -24,7 +24,7 @@ class OrderStatus extends Tool
         $invoiceNr = trim($validated['invoice_nr']);
 
         $orders = Order::with(['user', 'product', 'course'])
-            ->where('legacy_invoice_nr', $invoiceNr)
+            ->where('invoice_nr', $invoiceNr)
             ->orderBy('ordered_on')
             ->get();
 
