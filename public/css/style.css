@@ -1,0 +1,80 @@
+/* LoopCasts — based on the old style.css (Arial, simple menu, grey footer), extended for the new site */
+:root {
+    --ink: #1c1c1a;
+    --muted: #6b6b66;
+    --line: #e4e4df;
+    --bg: #fbfbf9;
+    --card: #ffffff;
+    --accent: #e8590c;
+    --accent-soft: #fff1e8;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    font-family: Arial, Helvetica, sans-serif;
+    margin: 0;
+    color: var(--ink);
+    background: var(--bg);
+    line-height: 1.5;
+}
+
+a { color: var(--accent); }
+
+.wrap { max-width: 960px; margin: 0 auto; padding: 0 24px; }
+
+#menu { border-bottom: 1px solid var(--line); background: var(--card); }
+#menu .wrap { display: flex; align-items: center; gap: 24px; height: 60px; }
+#menu .brand { font-weight: bold; font-size: 20px; color: var(--ink); text-decoration: none; margin-right: auto; }
+#menu .brand span { color: var(--accent); }
+#menu a.link { color: var(--muted); text-decoration: none; }
+#menu a.link:hover, #menu a.link.active { color: var(--ink); }
+
+main { padding: 40px 0 20px; }
+
+h1 { font-size: 32px; margin: 0 0 8px; }
+.lead { color: var(--muted); font-size: 18px; margin: 0 0 32px; }
+
+.hero { padding: 40px 0; }
+.hero h1 { font-size: 42px; max-width: 640px; }
+.button {
+    display: inline-block; background: var(--accent); color: #fff; text-decoration: none;
+    padding: 10px 18px; border-radius: 6px; font-weight: bold;
+}
+.button.disabled { background: var(--line); color: var(--muted); cursor: not-allowed; }
+
+.filters { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 24px; }
+.filters a {
+    padding: 6px 14px; border: 1px solid var(--line); border-radius: 999px;
+    color: var(--muted); text-decoration: none; background: var(--card);
+}
+.filters a.active { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
+.card {
+    display: block; background: var(--card); border: 1px solid var(--line); border-radius: 10px;
+    padding: 18px; color: var(--ink); text-decoration: none;
+}
+.card:hover { border-color: var(--accent); }
+.card h2 { font-size: 18px; margin: 8px 0; }
+.meta { color: var(--muted); font-size: 14px; }
+.badge {
+    display: inline-block; font-size: 12px; text-transform: uppercase; letter-spacing: .04em;
+    padding: 2px 8px; border-radius: 4px; background: var(--accent-soft); color: var(--accent);
+}
+.badge.unknown { background: var(--line); color: var(--muted); }
+
+.course-head { display: flex; justify-content: space-between; gap: 24px; align-items: flex-start; flex-wrap: wrap; margin-bottom: 32px; }
+.buy { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 18px; min-width: 240px; }
+.buy .price { font-size: 28px; font-weight: bold; }
+
+.videos { list-style: none; padding: 0; margin: 0; background: var(--card); border: 1px solid var(--line); border-radius: 10px; }
+.videos li { display: flex; gap: 12px; padding: 12px 18px; border-top: 1px solid var(--line); }
+.videos li:first-child { border-top: 0; }
+.videos .nr { color: var(--muted); width: 28px; }
+.videos .title { flex: 1; }
+.videos .time { color: var(--muted); font-variant-numeric: tabular-nums; }
+
+.empty { color: var(--muted); }
+
+#footer { margin-top: 60px; padding: 24px 0; border-top: 1px solid var(--line); color: #999; font-size: 14px; }
