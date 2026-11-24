@@ -40,4 +40,34 @@ class User extends Authenticatable
     {
         return $this->hasMany(Subscription::class);
     }
+
+    /**
+     * The subscription that gives access to all courses today, if any.
+     * "active" alone is not enough: the old data had active rows that had already ended.
+     */
+    public function currentSubscription(): ?Subscription
+    {
+        $today = now()->toDateString();
+
+        return $this->subscriptions()
+            ->with('product')
+            ->where('status', 'active')
+            ->whereDate('starts_on', '<=', $today)
+            ->where(fn ($query) => $query->whereNull('ends_on')->orWhereDate('ends_on', '>=', $today))
+            ->orderByRaw('ends_on is null desc')
+            ->orderByDesc('ends_on')
+            ->first();
+    }
+
+    /** Course ids bought one by one with a paid order. */
+    public function boughtCourseIds(): array
+    {
+        return $this->orders()
+            ->where('status', 'paid')
+            ->whereNotNull('course_id')
+            ->pluck('course_id')
+            ->unique()
+            ->values()
+            ->all();
+    }
 }
