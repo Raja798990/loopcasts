@@ -77,6 +77,15 @@ class OrderPayments
         }
 
         $start = now()->startOfDay();
+        $current = $order->user->currentSubscription();
+
+        if ($current?->isPendingRemoval()) {
+            // Renewed after the end: the old one is simply closed, staff no longer have to decide.
+            $current->forceFill(['status' => 'expired', 'removal_requested_at' => null, 'removal_reason' => null])->save();
+        } elseif ($current?->ends_on !== null) {
+            // Renewed early: the new period starts the day after the current one, no paid days are lost.
+            $start = $current->ends_on->copy()->addDay()->startOfDay();
+        }
 
         Subscription::create([
             'user_id' => $order->user_id,

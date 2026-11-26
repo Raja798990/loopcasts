@@ -54,10 +54,12 @@ class DataQualityReport extends Tool
                 'duplicate_invoice_numbers' => $duplicateInvoices,
                 'subscriptions_active_but_ended' => Subscription::where('status', 'active')
                     ->whereNotNull('ends_on')->whereDate('ends_on', '<', $today)->count(),
+                'subscriptions_waiting_for_approval' => Subscription::where('status', 'pending_removal')->count(),
                 'customers_without_name' => User::whereNull('name')->orWhere('name', '')->count(),
             ],
             'meaning' => [
-                'subscriptions_active_but_ended' => 'These people still look active but their end date has passed. They should be switched to expired (planned: automatic job).',
+                'subscriptions_active_but_ended' => 'These people still look active but their end date has passed. The daily check (subscriptions:check) moves them to "waiting for approval".',
+                'subscriptions_waiting_for_approval' => 'Ended without renewal. Staff approve or keep them on /admin/subscriptions; until then the customer keeps access.',
                 'orders_without_vat_calculated' => 'Imported orders: VAT was unknown in the old files and is recalculated by the VAT calculator.',
                 'courses_without_single_price' => 'Only available with a subscription. Not an error, but worth a check.',
             ],
