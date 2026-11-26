@@ -40,6 +40,13 @@ return [
         'order_paid_url' => env('N8N_ORDER_PAID_URL'),
         'token' => env('N8N_WEBHOOK_TOKEN'),
         'timeout' => 5,
+        'support_url' => env('N8N_SUPPORT_URL'),
+        'support_timeout' => 20,
+    ],
+
+    // Shared support mailbox: fallback when the n8n support flow is not reachable.
+    'support' => [
+        'inbox' => env('SUPPORT_INBOX', 'support@loopcasts.example'),
     ],
 
 ];

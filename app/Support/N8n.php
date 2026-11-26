@@ -55,4 +55,37 @@ class N8n
             return false;
         }
     }
+
+    /**
+     * A support question from the website goes to the n8n support flow (sorting + draft answer
+     * + approval by support). Returns false when n8n is not set up or not reachable, so the
+     * caller can fall back to a plain mail and no question is ever lost.
+     */
+    public function supportRequest(array $question): bool
+    {
+        $url = config('services.n8n.support_url');
+
+        if (blank($url)) {
+            return false;
+        }
+
+        try {
+            $response = Http::timeout(config('services.n8n.support_timeout', 20))
+                ->withHeaders(['X-LoopCasts-Token' => (string) config('services.n8n.token')])
+                ->acceptJson()
+                ->post($url, $question);
+
+            if ($response->failed()) {
+                Log::warning('n8n support flow answered with an error', ['status' => $response->status()]);
+
+                return false;
+            }
+
+            return true;
+        } catch (Throwable $e) {
+            Log::warning('n8n support flow not reachable', ['error' => $e->getMessage()]);
+
+            return false;
+        }
+    }
 }

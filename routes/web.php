@@ -9,6 +9,8 @@ use App\Http\Controllers\FakeCheckoutController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\MembersController;
 use App\Http\Controllers\SitemapController;
+use App\Http\Controllers\SupportContextController;
+use App\Http\Controllers\SupportController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [CourseController::class, 'home'])->name('home');
@@ -29,6 +31,11 @@ Route::middleware('auth')->group(function () {
     Route::post('/orders/{order}/pay', [OrderController::class, 'pay'])->name('orders.pay');
     Route::get('/orders/{order}/return', [OrderController::class, 'return'])->name('orders.return');
 });
+
+// Support: contact form (anyone) and the read-only customer facts for the n8n support flow (token only).
+Route::get('/support', [SupportController::class, 'create'])->name('support.create');
+Route::post('/support', [SupportController::class, 'store'])->middleware('throttle:5,1')->name('support.store');
+Route::get('/n8n/support-context', SupportContextController::class)->middleware(['n8n.token', 'throttle:120,1'])->name('n8n.support-context');
 
 // Mollie calls this (no login, no CSRF token); it only triggers a status check at Mollie.
 Route::post('/webhooks/mollie', [OrderController::class, 'webhook'])->middleware('throttle:60,1')->name('webhooks.mollie');

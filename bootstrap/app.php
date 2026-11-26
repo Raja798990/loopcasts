@@ -17,6 +17,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'admin' => \App\Http\Middleware\EnsureUserIsAdmin::class,
             'has.access' => \App\Http\Middleware\EnsureCourseAccess::class,
+            'n8n.token' => \App\Http\Middleware\EnsureN8nToken::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
