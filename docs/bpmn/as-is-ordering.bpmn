@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Definitions_1" targetNamespace="https://loopcasts.example/bpmn">
+  <bpmn:collaboration id="Collaboration_1"><bpmn:participant id="Participant_1" name="AS-IS: ordering a course (Excel and email)" processRef="Process_as_is_ordering"/></bpmn:collaboration>
+  <bpmn:process id="Process_as_is_ordering" isExecutable="false">
+    <bpmn:laneSet id="LaneSet_1">
+      <bpmn:lane id="Lane_0" name="Customer">
+        <bpmn:flowNodeRef>s</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>c1</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>c2</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>e</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_1" name="Office (owner / support)">
+        <bpmn:flowNodeRef>o1</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>o2</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>o3</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>o4</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_2" name="Finance (Marieke)">
+        <bpmn:flowNodeRef>f1</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>g1</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>f2</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="s" name="Wants a course"><bpmn:outgoing>Flow_1</bpmn:outgoing></bpmn:startEvent>
+    <bpmn:manualTask id="c1" name="Mails to ask for access"><bpmn:incoming>Flow_1</bpmn:incoming><bpmn:outgoing>Flow_2</bpmn:outgoing></bpmn:manualTask>
+    <bpmn:manualTask id="o1" name="Reads mail, looks customer up in Excel"><bpmn:incoming>Flow_2</bpmn:incoming><bpmn:outgoing>Flow_3</bpmn:outgoing></bpmn:manualTask>
+    <bpmn:manualTask id="o2" name="Calculates VAT by hand"><bpmn:incoming>Flow_3</bpmn:incoming><bpmn:outgoing>Flow_4</bpmn:outgoing></bpmn:manualTask>
+    <bpmn:manualTask id="o3" name="Types invoice number, mails invoice"><bpmn:incoming>Flow_4</bpmn:incoming><bpmn:outgoing>Flow_5</bpmn:outgoing></bpmn:manualTask>
+    <bpmn:manualTask id="c2" name="Pays by bank transfer"><bpmn:incoming>Flow_5</bpmn:incoming><bpmn:outgoing>Flow_6</bpmn:outgoing></bpmn:manualTask>
+    <bpmn:manualTask id="f1" name="Checks bank account (weekly)"><bpmn:incoming>Flow_6</bpmn:incoming><bpmn:incoming>Flow_8</bpmn:incoming><bpmn:outgoing>Flow_7</bpmn:outgoing></bpmn:manualTask>
+    <bpmn:exclusiveGateway id="g1" name="Payment found?"><bpmn:incoming>Flow_7</bpmn:incoming><bpmn:outgoing>Flow_8</bpmn:outgoing><bpmn:outgoing>Flow_9</bpmn:outgoing></bpmn:exclusiveGateway>
+    <bpmn:manualTask id="f2" name="Updates register in Excel"><bpmn:incoming>Flow_9</bpmn:incoming><bpmn:outgoing>Flow_10</bpmn:outgoing></bpmn:manualTask>
+    <bpmn:manualTask id="o4" name="Creates login (on Friday)"><bpmn:incoming>Flow_10</bpmn:incoming><bpmn:outgoing>Flow_11</bpmn:outgoing></bpmn:manualTask>
+    <bpmn:endEvent id="e" name="Access days later"><bpmn:incoming>Flow_11</bpmn:incoming></bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow_1" name="" sourceRef="s" targetRef="c1"/>
+    <bpmn:sequenceFlow id="Flow_2" name="" sourceRef="c1" targetRef="o1"/>
+    <bpmn:sequenceFlow id="Flow_3" name="" sourceRef="o1" targetRef="o2"/>
+    <bpmn:sequenceFlow id="Flow_4" name="" sourceRef="o2" targetRef="o3"/>
+    <bpmn:sequenceFlow id="Flow_5" name="invoice" sourceRef="o3" targetRef="c2"/>
+    <bpmn:sequenceFlow id="Flow_6" name="" sourceRef="c2" targetRef="f1"/>
+    <bpmn:sequenceFlow id="Flow_7" name="" sourceRef="f1" targetRef="g1"/>
+    <bpmn:sequenceFlow id="Flow_8" name="no: next week" sourceRef="g1" targetRef="f1"/>
+    <bpmn:sequenceFlow id="Flow_9" name="yes" sourceRef="g1" targetRef="f2"/>
+    <bpmn:sequenceFlow id="Flow_10" name="" sourceRef="f2" targetRef="o4"/>
+    <bpmn:sequenceFlow id="Flow_11" name="login by mail" sourceRef="o4" targetRef="e"/>
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="Diagram_1"><bpmndi:BPMNPlane id="Plane_1" bpmnElement="Collaboration_1">
+    <bpmndi:BPMNShape id="Participant_1_di" bpmnElement="Participant_1" isHorizontal="true"><dc:Bounds x="0" y="0" width="1945" height="390"/></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="Lane_0_di" bpmnElement="Lane_0" isHorizontal="true"><dc:Bounds x="30" y="0" width="1915" height="130"/></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="Lane_1_di" bpmnElement="Lane_1" isHorizontal="true"><dc:Bounds x="30" y="130" width="1915" height="130"/></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="Lane_2_di" bpmnElement="Lane_2" isHorizontal="true"><dc:Bounds x="30" y="260" width="1915" height="130"/></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="s_di" bpmnElement="s"><dc:Bounds x="112.0" y="47.0" width="36" height="36"/><bpmndi:BPMNLabel><dc:Bounds x="82.0" y="87.0" width="96" height="27"/></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="c1_di" bpmnElement="c1"><dc:Bounds x="233.0" y="29.0" width="124" height="72"/></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="o1_di" bpmnElement="o1"><dc:Bounds x="398.0" y="159.0" width="124" height="72"/></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="o2_di" bpmnElement="o2"><dc:Bounds x="563.0" y="159.0" width="124" height="72"/></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="o3_di" bpmnElement="o3"><dc:Bounds x="728.0" y="159.0" width="124" height="72"/></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="c2_di" bpmnElement="c2"><dc:Bounds x="893.0" y="29.0" width="124" height="72"/></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="f1_di" bpmnElement="f1"><dc:Bounds x="1058.0" y="289.0" width="124" height="72"/></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="g1_di" bpmnElement="g1" isMarkerVisible="true"><dc:Bounds x="1260.0" y="300.0" width="50" height="50"/><bpmndi:BPMNLabel><dc:Bounds x="1230.0" y="354.0" width="110" height="27"/></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="f2_di" bpmnElement="f2"><dc:Bounds x="1388.0" y="289.0" width="124" height="72"/></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="o4_di" bpmnElement="o4"><dc:Bounds x="1553.0" y="159.0" width="124" height="72"/></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="e_di" bpmnElement="e"><dc:Bounds x="1762.0" y="47.0" width="36" height="36"/><bpmndi:BPMNLabel><dc:Bounds x="1732.0" y="87.0" width="96" height="27"/></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+    <bpmndi:BPMNEdge id="Flow_1_di" bpmnElement="Flow_1"><di:waypoint x="148.0" y="65.0"/><di:waypoint x="233.0" y="65.0"/></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="Flow_2_di" bpmnElement="Flow_2"><di:waypoint x="357.0" y="65.0"/><di:waypoint x="377.5" y="65.0"/><di:waypoint x="377.5" y="195.0"/><di:waypoint x="398.0" y="195.0"/></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="Flow_3_di" bpmnElement="Flow_3"><di:waypoint x="522.0" y="195.0"/><di:waypoint x="563.0" y="195.0"/></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="Flow_4_di" bpmnElement="Flow_4"><di:waypoint x="687.0" y="195.0"/><di:waypoint x="728.0" y="195.0"/></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="Flow_5_di" bpmnElement="Flow_5"><di:waypoint x="852.0" y="195.0"/><di:waypoint x="872.5" y="195.0"/><di:waypoint x="872.5" y="65.0"/><di:waypoint x="893.0" y="65.0"/></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="Flow_6_di" bpmnElement="Flow_6"><di:waypoint x="1017.0" y="65.0"/><di:waypoint x="1037.5" y="65.0"/><di:waypoint x="1037.5" y="325.0"/><di:waypoint x="1058.0" y="325.0"/></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="Flow_7_di" bpmnElement="Flow_7"><di:waypoint x="1182.0" y="325.0"/><di:waypoint x="1260.0" y="325.0"/></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="Flow_8_di" bpmnElement="Flow_8"><di:waypoint x="1285.0" y="300.0"/><di:waypoint x="1285.0" y="270"/><di:waypoint x="1120.0" y="270"/><di:waypoint x="1120.0" y="289.0"/></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="Flow_9_di" bpmnElement="Flow_9"><di:waypoint x="1310.0" y="325.0"/><di:waypoint x="1388.0" y="325.0"/></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="Flow_10_di" bpmnElement="Flow_10"><di:waypoint x="1512.0" y="325.0"/><di:waypoint x="1532.5" y="325.0"/><di:waypoint x="1532.5" y="195.0"/><di:waypoint x="1553.0" y="195.0"/></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="Flow_11_di" bpmnElement="Flow_11"><di:waypoint x="1677.0" y="195.0"/><di:waypoint x="1719.5" y="195.0"/><di:waypoint x="1719.5" y="65.0"/><di:waypoint x="1762.0" y="65.0"/></bpmndi:BPMNEdge>
+  </bpmndi:BPMNPlane></bpmndi:BPMNDiagram>
+</bpmn:definitions>
