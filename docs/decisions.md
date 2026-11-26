@@ -80,9 +80,24 @@ Choices made during the project, with the reason. Newest at the bottom.
 | Renewing early starts the new period the day after the current one | No paid days are lost |
 | Done in Laravel instead of n8n | The rules need the database and are covered by tests; n8n stays for mails to finance and alerts |
 
+## Support flow (n8n + AI)
+| Decision | Why |
+|---|---|
+| Questions come in through a form on the site (`/support`) instead of the shared mailbox | One entry point, nothing gets lost; if n8n is down Laravel mails the question to support@ itself |
+| n8n asks the portal for the facts of that one customer (`/n8n/support-context`, token, read-only) | Drafts use real data (access until…, order status) instead of guesses; no passwords, no other customers |
+| OpenAI only sorts and drafts; it has no tools and no database access | A mail can try to give the AI orders (mail 496 does). The worst it can do is write a bad draft |
+| Every draft is approved by a person before it is sent ("Send this answer" / "I answer myself") | AI makes mistakes; the customer only ever gets text a person accepted |
+| Refunds, team seats, lesson content and anything suspicious get no draft, they go to Lotte | Money and access changes need a person (handbook: "discuss with Marieke") |
+| A safety check before the AI and a check of the AI answer after it (category from a fixed list, no passwords) | Never trust the model output blindly |
+| Keyword rules take over when OpenAI fails or has no key | The flow keeps working; the mail says which path sorted it |
+| Customer text is escaped with numeric entities in the approval mail | n8n's mail node turns `&lt;` back into `<`; found in testing, numeric entities survive |
+| The OpenAI key lives only in n8n's encrypted credentials; `n8n-import.sh` creates a placeholder once and never overwrites it | No secret in git |
+| Accuracy is measured on the real inbox export (`scripts/support-eval.py`, [evaluation.md](evaluation.md)), counts only | We know how good it is instead of guessing; no mail text in the repo |
+
 ## Way of working
 | Decision | Why |
 |---|---|
 | Everything runs locally (DDEV); the client reviews via `ddev share` (ngrok) | No hosting needed for this project |
 | feature branch → PR to staging → client OK → PR to main | Main only holds validated work |
 | Tests run on GitHub for every PR (GitHub Actions) | A change that breaks something is visible before merging |
+| Branch rules (only PRs with green tests into `main`/`staging`) wait for GitHub Pro | GitHub only offers rules on private repos with Pro (free via the Student Developer Pack, requested). Until then the same rule is followed by hand |

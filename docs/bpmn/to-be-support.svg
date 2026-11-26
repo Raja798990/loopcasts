@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-20 -50 2315 980" width="2315" height="980" font-family="Arial, Helvetica, sans-serif" font-size="12">
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#333"/></marker></defs>
+<rect x="-20" y="-50" width="100%" height="100%" fill="#fff"/>
+<text x="0" y="-14" font-size="16" font-weight="bold" fill="#1c1c1a">TO-BE: support question (AI draft, a person approves)</text>
+<rect x="0" y="0" width="2275" height="910" fill="none" stroke="#333" stroke-width="1.5"/>
+<line x1="30" y1="0" x2="30" y2="910" stroke="#333"/>
+<text transform="translate(20.0,455.0) rotate(-90)" text-anchor="middle" font-weight="bold">LoopCasts BV</text>
+<rect x="30" y="0" width="2245" height="130" fill="#fafaf7" stroke="#333"/>
+<line x1="60" y1="0" x2="60" y2="130" stroke="#333"/>
+<text transform="translate(49.0,65.0) rotate(-90)" text-anchor="middle">Customer</text>
+<rect x="30" y="130" width="2245" height="130" fill="#f1f0ea" stroke="#333"/>
+<line x1="60" y1="130" x2="60" y2="260" stroke="#333"/>
+<text transform="translate(42.0,195.0) rotate(-90)" text-anchor="middle">LoopCasts portal</text>
+<text transform="translate(56.0,195.0) rotate(-90)" text-anchor="middle">(Laravel)</text>
+<rect x="30" y="260" width="2245" height="260" fill="#fafaf7" stroke="#333"/>
+<line x1="60" y1="260" x2="60" y2="520" stroke="#333"/>
+<text transform="translate(49.0,390.0) rotate(-90)" text-anchor="middle">n8n</text>
+<rect x="30" y="520" width="2245" height="130" fill="#f1f0ea" stroke="#333"/>
+<line x1="60" y1="520" x2="60" y2="650" stroke="#333"/>
+<text transform="translate(49.0,585.0) rotate(-90)" text-anchor="middle">OpenAI</text>
+<rect x="30" y="650" width="2245" height="260" fill="#fafaf7" stroke="#333"/>
+<line x1="60" y1="650" x2="60" y2="910" stroke="#333"/>
+<text transform="translate(49.0,780.0) rotate(-90)" text-anchor="middle">Support (Lotte)</text>
+<polyline points="148.0,65.0 233.0,65.0" fill="none" stroke="#333" stroke-width="1.3" marker-end="url(#arrow)"/>
+<polyline points="357.0,65.0 377.5,65.0 377.5,195.0 398.0,195.0" fill="none" stroke="#333" stroke-width="1.3" marker-end="url(#arrow)"/>
+<polyline points="522.0,195.0 542.5,195.0 542.5,325.0 563.0,325.0" fill="none" stroke="#333" stroke-width="1.3" marker-end="url(#arrow)"/>
+<polyline points="687.0,325.0 728.0,325.0" fill="none" stroke="#333" stroke-width="1.3" marker-end="url(#arrow)"/>
+<polyline points="852.0,325.0 872.5,325.0 872.5,585.0 893.0,585.0" fill="none" stroke="#333" stroke-width="1.3" marker-end="url(#arrow)"/>
+<polyline points="1017.0,585.0 1037.5,585.0 1037.5,325.0 1058.0,325.0" fill="none" stroke="#333" stroke-width="1.3" marker-end="url(#arrow)"/>
+<polyline points="1017.0,585.0 1037.5,585.0 1037.5,455.0 1058.0,455.0" fill="none" stroke="#333" stroke-width="1.3" marker-end="url(#arrow)"/>
+<text x="1042.5" y="524.0" text-anchor="start" font-size="10" fill="#7a4100">error / no key</text>
+<polyline points="1182.0,325.0 1260.0,325.0" fill="none" stroke="#333" stroke-width="1.3" marker-end="url(#arrow)"/>
+<polyline points="1182.0,455.0 1221.0,455.0 1221.0,325.0 1260.0,325.0" fill="none" stroke="#333" stroke-width="1.3" marker-end="url(#arrow)"/>
+<polyline points="1285.0,350.0 1285.0,715.0 1388.0,715.0" fill="none" stroke="#333" stroke-width="1.3" marker-end="url(#arrow)"/>
+<text x="1336.5" y="709.0" text-anchor="middle" font-size="10" fill="#7a4100">yes</text>
+<polyline points="1285.0,350.0 1285.0,845.0 1883.0,845.0" fill="none" stroke="#333" stroke-width="1.3" marker-end="url(#arrow)"/>
+<text x="1584.0" y="839.0" text-anchor="middle" font-size="10" fill="#7a4100">suspicious</text>
+<text x="1584.0" y="827.0" text-anchor="middle" font-size="10" fill="#7a4100">team seat,</text>
+<text x="1584.0" y="815.0" text-anchor="middle" font-size="10" fill="#7a4100">no: refund,</text>
+<polyline points="1512.0,715.0 1590.0,715.0" fill="none" stroke="#333" stroke-width="1.3" marker-end="url(#arrow)"/>
+<polyline points="1615.0,690.0 1615.0,325.0 1718.0,325.0" fill="none" stroke="#333" stroke-width="1.3" marker-end="url(#arrow)"/>
+<text x="1666.5" y="319.0" text-anchor="middle" font-size="10" fill="#7a4100">yes</text>
+<polyline points="1615.0,740.0 1615.0,845.0 1883.0,845.0" fill="none" stroke="#333" stroke-width="1.3" marker-end="url(#arrow)"/>
+<text x="1749.0" y="839.0" text-anchor="middle" font-size="10" fill="#7a4100">no</text>
+<polyline points="1842.0,325.0 1884.5,325.0 1884.5,65.0 1927.0,65.0" fill="none" stroke="#333" stroke-width="1.3" marker-end="url(#arrow)"/>
+<polyline points="2007.0,845.0 2092.0,845.0" fill="none" stroke="#333" stroke-width="1.3" marker-end="url(#arrow)"/>
+<circle cx="130.0" cy="65.0" r="18" fill="#fff" stroke="#333" stroke-width="1.5"/>
+<text x="130.0" y="98.0" text-anchor="middle" font-size="11">Has a question</text>
+<rect x="233.0" y="29.0" width="124" height="72" rx="10" fill="#ffffff" stroke="#333" stroke-width="1.5"/>
+<text x="238.0" y="41.0" font-size="9">👤</text>
+<text x="295.0" y="64.0" text-anchor="middle">Fills in the</text>
+<text x="295.0" y="78.0" text-anchor="middle">support form</text>
+<rect x="398.0" y="159.0" width="124" height="72" rx="10" fill="#fff4e6" stroke="#333" stroke-width="1.5"/>
+<text x="403.0" y="171.0" font-size="9">⚙</text>
+<text x="460.0" y="194.0" text-anchor="middle">Sends question</text>
+<text x="460.0" y="208.0" text-anchor="middle">to n8n (token)</text>
+<rect x="563.0" y="289.0" width="124" height="72" rx="10" fill="#fff4e6" stroke="#333" stroke-width="1.5"/>
+<text x="568.0" y="301.0" font-size="9">⚙</text>
+<text x="625.0" y="317.0" text-anchor="middle">Gets customer</text>
+<text x="625.0" y="331.0" text-anchor="middle">facts from the</text>
+<text x="625.0" y="345.0" text-anchor="middle">portal</text>
+<rect x="728.0" y="289.0" width="124" height="72" rx="10" fill="#fff4e6" stroke="#333" stroke-width="1.5"/>
+<text x="733.0" y="301.0" font-size="9">⚙</text>
+<text x="790.0" y="317.0" text-anchor="middle">Safety check (AI</text>
+<text x="790.0" y="331.0" text-anchor="middle">instructions,</text>
+<text x="790.0" y="345.0" text-anchor="middle">strange links)</text>
+<rect x="893.0" y="549.0" width="124" height="72" rx="10" fill="#fff4e6" stroke="#333" stroke-width="1.5"/>
+<text x="898.0" y="561.0" font-size="9">⚙</text>
+<text x="955.0" y="584.0" text-anchor="middle">Sorts + writes</text>
+<text x="955.0" y="598.0" text-anchor="middle">draft (JSON)</text>
+<rect x="1058.0" y="289.0" width="124" height="72" rx="10" fill="#fff4e6" stroke="#333" stroke-width="1.5"/>
+<text x="1063.0" y="301.0" font-size="9">⚙</text>
+<text x="1120.0" y="324.0" text-anchor="middle">Checks the AI</text>
+<text x="1120.0" y="338.0" text-anchor="middle">answer</text>
+<rect x="1058.0" y="419.0" width="124" height="72" rx="10" fill="#fff4e6" stroke="#333" stroke-width="1.5"/>
+<text x="1063.0" y="431.0" font-size="9">⚙</text>
+<text x="1120.0" y="454.0" text-anchor="middle">Keyword rules</text>
+<text x="1120.0" y="468.0" text-anchor="middle">(AI down)</text>
+<path d="M1285.0,300.0 L1310.0,325.0 L1285.0,350.0 L1260.0,325.0 z" fill="#fff" stroke="#333" stroke-width="1.5"/>
+<path d="M1276.0,316.0 L1294.0,334.0 M1294.0,316.0 L1276.0,334.0" stroke="#333" stroke-width="3"/>
+<text x="1285.0" y="365.0" text-anchor="middle" font-size="11">Draft?</text>
+<rect x="1388.0" y="679.0" width="124" height="72" rx="10" fill="#ffffff" stroke="#333" stroke-width="1.5"/>
+<text x="1393.0" y="691.0" font-size="9">👤</text>
+<text x="1450.0" y="714.0" text-anchor="middle">Approve the</text>
+<text x="1450.0" y="728.0" text-anchor="middle">draft?</text>
+<path d="M1615.0,690.0 L1640.0,715.0 L1615.0,740.0 L1590.0,715.0 z" fill="#fff" stroke="#333" stroke-width="1.5"/>
+<path d="M1606.0,706.0 L1624.0,724.0 M1624.0,706.0 L1606.0,724.0" stroke="#333" stroke-width="3"/>
+<text x="1615.0" y="755.0" text-anchor="middle" font-size="11">Approved?</text>
+<rect x="1718.0" y="289.0" width="124" height="72" rx="10" fill="#fff4e6" stroke="#333" stroke-width="1.5"/>
+<text x="1723.0" y="301.0" font-size="9">✉</text>
+<text x="1780.0" y="331.0" text-anchor="middle">Mails the answer</text>
+<circle cx="1945.0" cy="65.0" r="18" fill="#fff" stroke="#333" stroke-width="3.5"/>
+<text x="1945.0" y="98.0" text-anchor="middle" font-size="11">Gets an answer</text>
+<rect x="1883.0" y="809.0" width="124" height="72" rx="10" fill="#ffffff" stroke="#333" stroke-width="1.5"/>
+<text x="1888.0" y="821.0" font-size="9">👤</text>
+<text x="1945.0" y="851.0" text-anchor="middle">Answers herself</text>
+<circle cx="2110.0" cy="845.0" r="18" fill="#fff" stroke="#333" stroke-width="3.5"/>
+<text x="2110.0" y="878.0" text-anchor="middle" font-size="11">Answered by a person</text>
+</svg>

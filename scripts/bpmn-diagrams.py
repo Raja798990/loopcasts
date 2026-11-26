@@ -100,6 +100,33 @@ PROCESSES = [
             ("g2", "p8", "no, keep"), ("p8", "e4", ""),
         ],
     },
+    {
+        "file": "to-be-support", "name": "TO-BE: support question (AI draft, a person approves)",
+        "lanes": [("Customer", 1), ("LoopCasts portal (Laravel)", 1), ("n8n", 2), ("OpenAI", 1), ("Support (Lotte)", 2)],
+        "nodes": [
+            ("s", "start", "Has a question", 0, 0, 0),
+            ("c1", "user", "Fills in the support form", 0, 0, 1),
+            ("p1", "service", "Sends question to n8n (token)", 1, 0, 2),
+            ("n1", "service", "Gets customer facts from the portal", 2, 0, 3),
+            ("n2", "service", "Safety check (AI instructions, strange links)", 2, 0, 4),
+            ("o1", "service", "Sorts + writes draft (JSON)", 3, 0, 5),
+            ("n3", "service", "Checks the AI answer", 2, 0, 6),
+            ("n4", "service", "Keyword rules (AI down)", 2, 1, 6),
+            ("g1", "xor", "Draft?", 2, 0, 7),
+            ("u1", "user", "Approve the draft?", 4, 0, 8),
+            ("g2", "xor", "Approved?", 4, 0, 9),
+            ("n5", "send", "Mails the answer", 2, 0, 10),
+            ("e1", "end", "Gets an answer", 0, 0, 11),
+            ("u2", "user", "Answers herself", 4, 1, 11),
+            ("e2", "end", "Answered by a person", 4, 1, 12),
+        ],
+        "flows": [
+            ("s", "c1", ""), ("c1", "p1", ""), ("p1", "n1", ""), ("n1", "n2", ""), ("n2", "o1", ""),
+            ("o1", "n3", ""), ("o1", "n4", "error / no key"), ("n3", "g1", ""), ("n4", "g1", ""),
+            ("g1", "u1", "yes"), ("g1", "u2", "no: refund, team seat, suspicious"),
+            ("u1", "g2", ""), ("g2", "n5", "yes"), ("g2", "u2", "no"), ("n5", "e1", ""), ("u2", "e2", ""),
+        ],
+    },
 ]
 
 

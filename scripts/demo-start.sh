@@ -20,8 +20,8 @@ echo "Docker is running"
 step "DDEV: website, database, Mailpit"
 ddev start
 
-step "n8n"
-docker start n8n >/dev/null 2>&1 && echo "n8n is running: http://localhost:5678" || echo "n8n not found: run ./scripts/n8n-start.sh once"
+step "n8n (restarted, so the shared folders are fresh after a sleep)"
+docker restart n8n >/dev/null 2>&1 && echo "n8n is running: http://localhost:5678" || echo "n8n not found: run ./scripts/n8n-start.sh once"
 
 step "Site check"
 if ! grep -q 'loopcasts.ddev.site' /etc/hosts && ! host loopcasts.ddev.site >/dev/null 2>&1; then

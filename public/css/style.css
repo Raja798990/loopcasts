@@ -138,11 +138,12 @@ a.card:hover { border-color: #f0b48f; box-shadow: var(--shadow); transform: tran
 .admin-form label { display: grid; gap: 6px; font-weight: 600; font-size: 15px; }
 .admin-form label .meta { font-weight: 400; }
 .admin-form label.inline { display: flex; gap: 10px; align-items: center; font-weight: 400; }
-.admin-form input:not([type="checkbox"]), .admin-form select {
+.admin-form input:not([type="checkbox"]), .admin-form select, .admin-form textarea {
     font: inherit; font-weight: 400; min-height: 44px; padding: 10px 12px;
     border: 1px solid #d6d5cf; border-radius: 10px; background: #fff; color: var(--ink);
 }
-.admin-form input:focus, .admin-form select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(194, 65, 12, .15); }
+.admin-form input:focus, .admin-form select:focus, .admin-form textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(194, 65, 12, .15); }
+.admin-form textarea { resize: vertical; line-height: 1.5; }
 .admin-form input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--accent); }
 .admin-form .button { justify-self: start; }
 .admin-form > p { margin: 0; }
