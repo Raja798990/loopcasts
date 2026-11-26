@@ -70,6 +70,16 @@ Choices made during the project, with the reason. Newest at the bottom.
 | Workflows are files in `n8n/` and loaded with `scripts/n8n-import.sh` | Versioned in git, reproducible, no secrets inside |
 | Error workflow mails the team when any flow fails; file and mail nodes retry 3 times | Problems are noticed without someone watching n8n |
 
+## Accounts and subscriptions
+| Decision | Why |
+|---|---|
+| Customers manage their own details and password on `/account`; staff only look (`/admin/users`) | Fewer people touching customer data; staff rights are given in the terminal (`loopcasts:make-admin`), never through a form |
+| A daily check (`subscriptions:check`, 07:00, Laravel scheduler in DDEV) sends a reminder 7 days before the end | Customers can renew in time; each mail is sent only once (timestamp per subscription) |
+| An ended subscription is never removed automatically: it becomes "waiting for approval" and staff get one mail | A wrong removal costs a customer; a person decides. The customer keeps access until then |
+| Approve = ended + mail to the customer; Keep = 14 extra days | Simple choices, both logged on the subscription |
+| Renewing early starts the new period the day after the current one | No paid days are lost |
+| Done in Laravel instead of n8n | The rules need the database and are covered by tests; n8n stays for mails to finance and alerts |
+
 ## Way of working
 | Decision | Why |
 |---|---|

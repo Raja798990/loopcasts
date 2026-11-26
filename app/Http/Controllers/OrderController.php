@@ -16,6 +16,9 @@ use Illuminate\View\View;
 
 class OrderController extends Controller
 {
+    /** A running subscription can be renewed in its last 30 days. */
+    private const RENEWAL_WINDOW_DAYS = 30;
+
     public function pricing(): View
     {
         return view('orders.pricing', ['products' => Product::where('code', '!=', 'single')->orderBy('price_cents')->get()]);
@@ -160,7 +163,12 @@ class OrderController extends Controller
             return redirect()->route('courses.show', $course)->with('access', 'You already have access to this course.');
         }
 
-        if ($course === null && ($subscription = $user->currentSubscription())) {
+        // Renewing is allowed in the last month, or once the subscription has ended (waiting for removal).
+        $subscription = $course === null ? $user->currentSubscription() : null;
+        $canRenew = $subscription !== null && ($subscription->isPendingRemoval()
+            || ($subscription->ends_on !== null && $subscription->ends_on->lte(now()->addDays(self::RENEWAL_WINDOW_DAYS))));
+
+        if ($subscription !== null && ! $canRenew) {
             $until = $subscription->ends_on?->format('j F Y') ?? 'you cancel';
 
             return redirect()->route('members.index')->with('status', "You already have a subscription (until {$until}).");

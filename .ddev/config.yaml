@@ -302,3 +302,9 @@ corepack_enable: false
 # information on the commands that can be extended and the tasks you can define
 # for them. Example:
 #hooks:
+
+# Laravel scheduler: runs the daily subscription check (routes/console.php) inside the web container.
+web_extra_daemons:
+    - name: "scheduler"
+      command: "php artisan schedule:work"
+      directory: /var/www/html

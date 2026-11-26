@@ -45,6 +45,7 @@ class User extends Authenticatable
     /**
      * The subscription that gives access to all courses today, if any.
      * "active" alone is not enough: the old data had active rows that had already ended.
+     * "pending_removal" still counts: the customer keeps access until staff approve the removal.
      */
     public function currentSubscription(): ?Subscription
     {
@@ -52,9 +53,12 @@ class User extends Authenticatable
 
         return $this->subscriptions()
             ->with('product')
-            ->where('status', 'active')
-            ->whereDate('starts_on', '<=', $today)
-            ->where(fn ($query) => $query->whereNull('ends_on')->orWhereDate('ends_on', '>=', $today))
+            ->where(fn ($query) => $query
+                ->where(fn ($running) => $running
+                    ->where('status', 'active')
+                    ->whereDate('starts_on', '<=', $today)
+                    ->where(fn ($q) => $q->whereNull('ends_on')->orWhereDate('ends_on', '>=', $today)))
+                ->orWhere('status', 'pending_removal'))
             ->orderByRaw('ends_on is null desc')
             ->orderByDesc('ends_on')
             ->first();
