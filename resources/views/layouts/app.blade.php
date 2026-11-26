@@ -18,6 +18,7 @@
             <a class="link {{ request()->routeIs('pricing') ? 'active' : '' }}" href="{{ route('pricing') }}">Pricing</a>
             @auth
                 <a class="link {{ request()->routeIs('members.*') ? 'active' : '' }}" href="{{ route('members.index') }}">My courses</a>
+                <a class="link {{ request()->routeIs('account.*') ? 'active' : '' }}" href="{{ route('account.edit') }}">My account</a>
                 @if (auth()->user()->is_admin)
                     <a class="link {{ request()->routeIs('admin.*') ? 'active' : '' }}" href="{{ route('admin.courses.index') }}">Admin</a>
                 @endif

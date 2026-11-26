@@ -3,6 +3,8 @@
 @section('title', 'Admin · Courses')
 
 @section('content')
+    @include('admin._nav')
+
     <h1>Courses</h1>
     <p class="lead">{{ $attentionCount }} {{ Str::plural('course', $attentionCount) }} still {{ $attentionCount === 1 ? 'needs' : 'need' }} data. Changes show on the website immediately.</p>
 

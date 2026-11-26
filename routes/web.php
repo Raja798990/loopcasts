@@ -1,6 +1,8 @@
 <?php
 
+use App\Http\Controllers\AccountController;
 use App\Http\Controllers\Admin\CourseController as AdminCourseController;
+use App\Http\Controllers\Admin\UserController as AdminUserController;
 use App\Http\Controllers\CourseController;
 use App\Http\Controllers\FakeCheckoutController;
 use App\Http\Controllers\OrderController;
@@ -38,6 +40,8 @@ if (config('payments.gateway') === 'fake' && ! app()->environment('production'))
 // Members area: logged in, and access to the course (subscription or bought on its own).
 Route::middleware('auth')->group(function () {
     Route::get('/members', [MembersController::class, 'index'])->name('members.index');
+    Route::get('/account', [AccountController::class, 'edit'])->name('account.edit');
+    Route::put('/account', [AccountController::class, 'update'])->name('account.update');
     Route::get('/courses/{course:slug}/videos/{video}', [MembersController::class, 'watch'])
         ->middleware('has.access')
         ->scopeBindings()
@@ -50,4 +54,6 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(fun
     Route::get('/courses', [AdminCourseController::class, 'index'])->name('courses.index');
     Route::get('/courses/{course}/edit', [AdminCourseController::class, 'edit'])->name('courses.edit');
     Route::put('/courses/{course}', [AdminCourseController::class, 'update'])->name('courses.update');
+    Route::get('/users', [AdminUserController::class, 'index'])->name('users.index');
+    Route::get('/users/{user}', [AdminUserController::class, 'show'])->name('users.show');
 });
