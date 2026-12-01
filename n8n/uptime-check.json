@@ -1,0 +1,301 @@
+{
+  "id": "LcUptimeCheck001",
+  "name": "LoopCasts – Uptime check (every 5 minutes)",
+  "nodes": [
+    {
+      "name": "Every 5 minutes",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        300
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 5
+            }
+          ]
+        }
+      },
+      "id": "0f1a2b3c-0004-4000-8000-000000000001"
+    },
+    {
+      "name": "Check the course page",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        220,
+        300
+      ],
+      "onError": "continueRegularOutput",
+      "alwaysOutputData": true,
+      "parameters": {
+        "url": "http://ddev-loopcasts-web/courses",
+        "options": {
+          "timeout": 10000,
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          }
+        }
+      },
+      "id": "0f1a2b3c-0004-4000-8000-000000000002"
+    },
+    {
+      "name": "Compare with last check",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        440,
+        300
+      ],
+      "parameters": {
+        "jsCode": "// Remember the last state between runs, so there is ONE mail when the site goes down\n// and ONE when it is back, not a mail every 5 minutes.\nconst state = $getWorkflowStaticData('global');\nconst r = $input.first().json;\nconst status = Number(r.statusCode ?? 0);\nconst up = status === 200;\nconst now = new Date().toLocaleString('sv-SE', { timeZone: 'Europe/Brussels' });\n\nconst line = `${now};${up ? 'up' : 'down'};${status || 'no answer'}\\n`;\nconst changed = state.lastState !== undefined && state.lastState !== (up ? 'up' : 'down');\nconst since = state.since ?? now;\n\nif (state.lastState !== (up ? 'up' : 'down')) {\n  state.since = now;\n}\nstate.lastState = up ? 'up' : 'down';\n\nreturn [{ json: {\n  up,\n  status: status || 'no answer',\n  changed,\n  checked_at: now,\n  down_since: up ? since : state.since,\n  error: r.error?.message ?? null,\n}, binary: {\n  data: { data: Buffer.from(line).toString('base64'), mimeType: 'text/csv', fileName: 'uptime-log.csv' },\n} }];\n"
+      },
+      "id": "0f1a2b3c-0004-4000-8000-000000000003"
+    },
+    {
+      "name": "Log to uptime-log.csv",
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
+      "position": [
+        660,
+        300
+      ],
+      "parameters": {
+        "operation": "write",
+        "fileName": "/files/uptime-log.csv",
+        "dataPropertyName": "data",
+        "options": {
+          "append": true
+        }
+      },
+      "id": "0f1a2b3c-0004-4000-8000-000000000004"
+    },
+    {
+      "name": "State changed?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        880,
+        300
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "u1",
+              "leftValue": "={{ $('Compare with last check').item.json.changed }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "0f1a2b3c-0004-4000-8000-000000000005"
+    },
+    {
+      "name": "Down or back up?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        1100,
+        220
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "u2",
+              "leftValue": "={{ $('Compare with last check').item.json.up }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "false",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "0f1a2b3c-0004-4000-8000-000000000006"
+    },
+    {
+      "name": "Mail: site is DOWN",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        1320,
+        120
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "credentials": {
+        "smtp": {
+          "id": "LcMailpitSmtp001",
+          "name": "Mailpit (DDEV)"
+        }
+      },
+      "parameters": {
+        "fromEmail": "n8n@loopcasts.example",
+        "toEmail": "dev@loopcasts.example",
+        "subject": "=LoopCasts is DOWN (answer: {{ $('Compare with last check').item.json.status }})",
+        "emailFormat": "text",
+        "text": "=The website did not answer correctly at {{ $('Compare with last check').item.json.checked_at }}.\n\nAnswer: {{ $('Compare with last check').item.json.status }} {{ $('Compare with last check').item.json.error ?? '' }}\n\nThe check opens the course page, the page customers use (it needs PHP, Laravel and the database). Check: ddev describe, ddev logs, Docker Desktop. Maintenance mode (ddev artisan down) also counts as down.\n\nYou get one more mail when it is back up.",
+        "options": {}
+      },
+      "id": "0f1a2b3c-0004-4000-8000-000000000007"
+    },
+    {
+      "name": "Mail: site is back up",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        1320,
+        320
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "credentials": {
+        "smtp": {
+          "id": "LcMailpitSmtp001",
+          "name": "Mailpit (DDEV)"
+        }
+      },
+      "parameters": {
+        "fromEmail": "n8n@loopcasts.example",
+        "toEmail": "dev@loopcasts.example",
+        "subject": "LoopCasts is back up",
+        "emailFormat": "text",
+        "text": "=The website answers again ({{ $('Compare with last check').item.json.checked_at }}).\nIt was down since {{ $('Compare with last check').item.json.down_since }}.",
+        "options": {}
+      },
+      "id": "0f1a2b3c-0004-4000-8000-000000000008"
+    },
+    {
+      "name": "No change",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        1100,
+        420
+      ],
+      "parameters": {},
+      "id": "0f1a2b3c-0004-4000-8000-000000000009"
+    }
+  ],
+  "connections": {
+    "Every 5 minutes": {
+      "main": [
+        [
+          {
+            "node": "Check the course page",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check the course page": {
+      "main": [
+        [
+          {
+            "node": "Compare with last check",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Compare with last check": {
+      "main": [
+        [
+          {
+            "node": "Log to uptime-log.csv",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log to uptime-log.csv": {
+      "main": [
+        [
+          {
+            "node": "State changed?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "State changed?": {
+      "main": [
+        [
+          {
+            "node": "Down or back up?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "No change",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Down or back up?": {
+      "main": [
+        [
+          {
+            "node": "Mail: site is DOWN",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Mail: site is back up",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "errorWorkflow": "LcErrorAlert0001",
+    "saveDataSuccessExecution": "none"
+  },
+  "pinData": {},
+  "active": false
+}

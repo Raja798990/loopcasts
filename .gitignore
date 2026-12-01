@@ -29,3 +29,6 @@ Thumbs.db
 
 # n8n runtime files (invoice register CSV has customer data)
 /n8n-files/
+
+# Database backups (customer data)
+/backups/
