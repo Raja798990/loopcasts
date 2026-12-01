@@ -94,6 +94,16 @@ Choices made during the project, with the reason. Newest at the bottom.
 | The OpenAI key lives only in n8n's encrypted credentials; `n8n-import.sh` creates a placeholder once and never overwrites it | No secret in git |
 | Accuracy is measured on the real inbox export (`scripts/support-eval.py`, [evaluation.md](evaluation.md)), counts only | We know how good it is instead of guessing; no mail text in the repo |
 
+## Backups and monitoring
+| Decision | Why |
+|---|---|
+| Nightly backup by the Laravel scheduler (already running in DDEV), not a separate cron | One place for all scheduled jobs; it runs whenever the project runs |
+| The dump password goes in a private temporary option file, not on the command line | Other processes can read command lines; `--defaults-file` also ignores DDEV's root config |
+| 14 days kept, backups not in git | Enough to go back two weeks; dumps contain customer data |
+| Uptime check opens `/courses`, not `/up` | `/up` keeps answering in maintenance mode; the course page is what customers see and needs PHP, Laravel and the database. `/up` also checks the database now |
+| n8n remembers the last state and only mails on a change | One "down" and one "back up" mail instead of a mail every 5 minutes |
+| Every check is also written to `n8n-files/uptime-log.csv` | Locally Mailpit runs inside DDEV: when all of DDEV is stopped the mail cannot go out, the log still shows it. In production the alert would use a mail server outside the site |
+
 ## Way of working
 | Decision | Why |
 |---|---|
