@@ -153,6 +153,22 @@ class ImportCleaner
     }
 
     /**
+     * Addresses typed by hand into the newsletter sheet. Fixes only the obvious mistakes
+     * ("mailto:", a ";" pasted along, "@@", " at "); anything still invalid returns null and is reported.
+     */
+    public static function listEmail(mixed $value): ?string
+    {
+        $email = self::email($value);
+        $email = preg_replace('/^mailto:/', '', $email);
+        $email = rtrim($email, ';,. ');
+        $email = str_replace('@@', '@', $email);
+        $email = preg_replace('/\s+at\s+/', '@', $email);
+        $email = str_replace(' ', '', $email);
+
+        return filter_var($email, FILTER_VALIDATE_EMAIL) && preg_match('/@[^@]+\.[a-z]{2,}$/', $email) ? $email : null;
+    }
+
+    /**
      * Find the course in a remark like "course: webhooks" or "course: n8n basics via info@".
      *
      * @param  array<int, string>  $titles

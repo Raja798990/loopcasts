@@ -12,7 +12,8 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        $middleware->validateCsrfTokens(except: ['webhooks/mollie']);
+        // Called by Mollie and n8n, not by a browser: protected by a status check / secret token instead.
+        $middleware->validateCsrfTokens(except: ['webhooks/mollie', 'n8n/*']);
 
         $middleware->alias([
             'admin' => \App\Http\Middleware\EnsureUserIsAdmin::class,
