@@ -146,5 +146,6 @@ docs/                       decisions, data-quality report, MCP, BPMN
 ## Way of working
 
 Every change starts as a ticket on the board and is built on a `feature/...` branch. A pull request goes to
-`staging`; GitHub Actions runs the tests and only green pull requests are merged. After the client checks
+`staging`; GitHub Actions runs the tests and a ruleset on `main` and `staging` refuses any merge without a green
+test run ([proof](docs/screenshots/failing-test-blocks-merge.png): a deliberate bug in PR #49 was blocked). After the client checks
 staging, `staging` is merged into `main`.

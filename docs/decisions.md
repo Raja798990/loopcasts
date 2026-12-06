@@ -123,4 +123,4 @@ Choices made during the project, with the reason. Newest at the bottom.
 | Everything runs locally (DDEV); the client reviews via `ddev share` (ngrok) | No hosting needed for this project |
 | feature branch → PR to staging → client OK → PR to main | Main only holds validated work |
 | Tests run on GitHub for every PR (GitHub Actions) | A change that breaks something is visible before merging |
-| Branch rules (only PRs with green tests into `main`/`staging`) wait for GitHub Pro | GitHub only offers rules on private repos with Pro (free via the Student Developer Pack, requested). Until then the same rule is followed by hand |
+| Ruleset on `main` and `staging`: only through a pull request with a green PHPUnit check, no force push, no deletion | Became possible when the repo went public. Proof: a deliberate VAT bug (PR #49) turned the check red and GitHub refused the merge (`BLOCKED`), see `docs/screenshots/failing-test-blocks-merge.png` |
