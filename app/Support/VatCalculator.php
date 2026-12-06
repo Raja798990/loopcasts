@@ -34,7 +34,7 @@ final class VatCalculator
         $hasVatNumber = self::normalizeVatNumber($vatNumber) !== null;
 
         [$rule, $rate] = match (true) {
-            $country === 'BE' => [self::BELGIUM, 21],
+            $country === 'BE' => [self::BELGIUM, 12],
             in_array($country, self::EU_COUNTRIES, true) && $hasVatNumber => [self::REVERSE_CHARGE, 0],
             in_array($country, self::EU_COUNTRIES, true) => [self::EU_PRIVATE, 21],
             default => [self::OUTSIDE_EU, 0],
