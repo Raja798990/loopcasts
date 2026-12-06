@@ -94,6 +94,19 @@ Choices made during the project, with the reason. Newest at the bottom.
 | The OpenAI key lives only in n8n's encrypted credentials; `n8n-import.sh` creates a placeholder once and never overwrites it | No secret in git |
 | Accuracy is measured on the real inbox export (`scripts/support-eval.py`, [evaluation.md](evaluation.md)), counts only | We know how good it is instead of guessing; no mail text in the repo |
 
+## Newsletter
+| Decision | Why |
+|---|---|
+| The Excel list (6,195 rows) is imported once with `newsletter:import`: obvious typos repaired (mailto:, ;, @@, " at "), 230 duplicates merged, 17 unusable addresses reported, not guessed | Same rule as the other imports: fix what is certain, report the rest |
+| Double opt-in for new sign-ups (confirmation link, valid 7 days) | Only the owner of a mailbox can add it; GDPR proof of consent |
+| Signed unsubscribe link per person (Laravel `signed` middleware) | Changing the id or the signature gives 403, so nobody can unsubscribe someone else |
+| The link opens a page with a button; the button unsubscribes | Mail scanners open links automatically, people press buttons |
+| Same message whether an address was already subscribed or not | The form cannot be used to find out who is on the list |
+| Honeypot field + 5 sign-ups per minute | Stops simple bots without a CAPTCHA |
+| Unsubscribe replies are handled by n8n *automatically* (no approval) | Unlike support answers, a wrong unsubscribe costs little and a missed one breaks the GDPR; angry replies also go to Yasmine |
+| Out-of-office replies are ignored, real questions are forwarded to Yasmine | Her inbox only shows what needs a person |
+| Admin export: CSV of confirmed subscribers with their own unsubscribe link | Ready for a mailing tool; no more 69 BCC batches and no more CC accidents |
+
 ## Backups and monitoring
 | Decision | Why |
 |---|---|

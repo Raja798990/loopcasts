@@ -39,7 +39,7 @@
     <div id="footer">
         <div class="wrap">
             <span>&copy; {{ date('Y') }} LoopCasts BV &middot; Ghent</span>
-            <span><a href="{{ route('courses.index') }}">Courses</a> &middot; <a href="{{ route('pricing') }}">Pricing</a> &middot; <a href="{{ route('support.create') }}">Support</a> &middot; <a href="{{ route('sitemap') }}">Sitemap</a></span>
+            <span><a href="{{ route('courses.index') }}">Courses</a> &middot; <a href="{{ route('pricing') }}">Pricing</a> &middot; <a href="{{ route('support.create') }}">Support</a> &middot; <a href="{{ route('newsletter.create') }}">Newsletter</a> &middot; <a href="{{ route('sitemap') }}">Sitemap</a></span>
         </div>
     </div>
 </body>

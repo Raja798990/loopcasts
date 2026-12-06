@@ -2,12 +2,14 @@
 
 use App\Http\Controllers\AccountController;
 use App\Http\Controllers\Admin\CourseController as AdminCourseController;
+use App\Http\Controllers\Admin\NewsletterController as AdminNewsletterController;
 use App\Http\Controllers\Admin\SubscriptionController as AdminSubscriptionController;
 use App\Http\Controllers\Admin\UserController as AdminUserController;
 use App\Http\Controllers\CourseController;
 use App\Http\Controllers\FakeCheckoutController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\MembersController;
+use App\Http\Controllers\NewsletterController;
 use App\Http\Controllers\SitemapController;
 use App\Http\Controllers\SupportContextController;
 use App\Http\Controllers\SupportController;
@@ -37,6 +39,14 @@ Route::get('/support', [SupportController::class, 'create'])->name('support.crea
 Route::post('/support', [SupportController::class, 'store'])->middleware('throttle:5,1')->name('support.store');
 Route::get('/n8n/support-context', SupportContextController::class)->middleware(['n8n.token', 'throttle:120,1'])->name('n8n.support-context');
 
+// Newsletter: sign up with double opt-in; signed links for confirm and unsubscribe (a changed link gets 403).
+Route::get('/newsletter', [NewsletterController::class, 'create'])->name('newsletter.create');
+Route::post('/newsletter', [NewsletterController::class, 'store'])->middleware('throttle:5,1')->name('newsletter.store');
+Route::get('/newsletter/confirm/{subscriber}', [NewsletterController::class, 'confirm'])->middleware('signed')->name('newsletter.confirm');
+Route::get('/newsletter/unsubscribe/{subscriber}', [NewsletterController::class, 'showUnsubscribe'])->middleware('signed')->name('newsletter.unsubscribe');
+Route::post('/newsletter/unsubscribe/{subscriber}', [NewsletterController::class, 'unsubscribe'])->middleware('signed')->name('newsletter.unsubscribe.confirm');
+Route::post('/n8n/newsletter/unsubscribe', [NewsletterController::class, 'unsubscribeByReply'])->middleware(['n8n.token', 'throttle:120,1'])->name('n8n.newsletter.unsubscribe');
+
 // Mollie calls this (no login, no CSRF token); it only triggers a status check at Mollie.
 Route::post('/webhooks/mollie', [OrderController::class, 'webhook'])->middleware('throttle:60,1')->name('webhooks.mollie');
 
@@ -64,6 +74,8 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(fun
     Route::put('/courses/{course}', [AdminCourseController::class, 'update'])->name('courses.update');
     Route::get('/users', [AdminUserController::class, 'index'])->name('users.index');
     Route::get('/users/{user}', [AdminUserController::class, 'show'])->name('users.show');
+    Route::get('/newsletter', [AdminNewsletterController::class, 'index'])->name('newsletter.index');
+    Route::get('/newsletter/export', [AdminNewsletterController::class, 'export'])->name('newsletter.export');
     Route::get('/subscriptions', [AdminSubscriptionController::class, 'index'])->name('subscriptions.index');
     Route::post('/subscriptions/{subscription}/approve', [AdminSubscriptionController::class, 'approve'])->name('subscriptions.approve');
     Route::post('/subscriptions/{subscription}/keep', [AdminSubscriptionController::class, 'keep'])->name('subscriptions.keep');
