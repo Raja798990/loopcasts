@@ -40,7 +40,9 @@ if [ -n "$VSCODE" ]; then
     app/Models/Course.php \
     resources/views/courses/index.blade.php \
     app/Support/VatCalculator.php \
-    app/Payments/OrderPayments.php
+    app/Payments/OrderPayments.php \
+    app/Support/SubscriptionCheck.php \
+    n8n/support-triage.json
 else
   echo "VS Code not found"
 fi
@@ -49,8 +51,13 @@ step "Browser tabs"
 for url in \
   https://loopcasts.ddev.site/courses \
   https://loopcasts.ddev.site/login \
+  https://loopcasts.ddev.site/pricing \
+  https://loopcasts.ddev.site/support \
+  https://loopcasts.ddev.site/newsletter \
+  https://loopcasts.ddev.site/admin/subscriptions \
+  https://loopcasts.ddev.site/admin/newsletter \
   https://loopcasts.ddev.site:8026 \
-  http://localhost:5678 \
+  http://localhost:5678/home/workflows \
   https://github.com/Raja798990/loopcasts \
   https://github.com/users/Raja798990/projects/2; do
   open "$url"; sleep 0.5
